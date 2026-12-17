@@ -48,6 +48,10 @@ python3 build_app.py controle.xlsx app_tpl.html saida_artifact.html saida_local.
 
 Abra o `saida_local.html` no navegador.
 
+### Versão sem dados
+
+O `Marketing_GLP.html` deste repositório é o app já gerado, mas com a base **vazia**: nenhum item, saldo, medida ou capítulo da telemetria. Ele abre no navegador e mostra todas as telas e a estrutura do armazém (ruas, vagas de chão e porta-paletes), só que sem estoque. A senha de "Restaurar planilha original" também ficou de fora, então esse botão não funciona nesta versão.
+
 > Recalcule a planilha no Excel ou no LibreOffice antes de gerar, porque o openpyxl não calcula fórmulas.
 
 ## Tecnologias
