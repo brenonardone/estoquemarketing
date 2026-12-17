@@ -1,0 +1,63 @@
+# Estoque Marketing · Marketing GLP
+
+App web de página única para controlar o estoque de materiais de marketing de um centro de distribuição: onde cada item está, quanto há em cada endereço e se o físico bate com o sistema.
+
+> Os dados deste repositório são **fictícios**. Os códigos, quantidades e endereços servem só de exemplo.
+
+## O que o app faz
+
+| Tela | Para que serve |
+|---|---|
+| **Mapa 3D** | Armazém em 3D (three.js), com estantes, vagas de chão e caixas etiquetadas. Clique numa posição para ver o que tem nela. |
+| **Dashboard** | KPIs de códigos, unidades, lançamentos e ocupação. Tem mapa de calor por rua, idade do estoque e filtros por rua, marca e categoria. |
+| **Estoque** | Saldo por código, com busca e ficha do item (endereços, lotes e medidas). |
+| **Endereços** | Visão por posição: o que está em cada endereço e o que está vazio. |
+| **Ficha técnica** | Peso e dimensões do produto, com desenho isométrico cotado. |
+| **Planilha x Protheus** | Compara o saldo da planilha de controle com o do ERP e aponta divergências. |
+| **Telemetria** | Apresentação animada em capítulos: produtos, posições, itens fora da área, Protheus, medidas e 3D. |
+| **Inventário cego** | O conferente digita a quantidade sem ver o saldo. A linha fica verde se bater e vermelha se não bater, e aí ele faz a 2ª contagem. O resultado sai em Excel. |
+
+Também gera a **etiqueta 10x10** de cada lote (prévia, impressão e ZPL para impressora Zebra).
+
+## Padrão de endereços
+
+- **Estantes (ruas A–F):** rua + módulo + nível, por exemplo `A0101`. No padrão WMS fica `A.MK.A.001.1`.
+- **Chão (W):** vagas `W01`–`W33`, ou `A.MK.W.001` no WMS.
+- **Chão fora (CF):** vagas `CF01`–`CF33`. Ficam fora da área MKT e não contam na ocupação.
+- **Porta-palete (R, Y):** aparecem no 3D, mas ficam fora da área MKT.
+
+## Como funciona
+
+```
+planilha de controle (.xlsx)  ─┐
+medidas dos itens (.xlsx)      ├─► build_app.py ─► Marketing_GLP.html (arquivo único)
+saldo Protheus (.xlsx)         ─┘
+```
+
+- Um arquivo HTML só, que abre direto no navegador, sem servidor.
+- Os dados ficam embutidos no HTML, e as contagens e o estado ficam no `localStorage`.
+- Quando chega uma planilha nova, o app percebe e recarrega a base.
+
+## Como gerar
+
+```bash
+pip install openpyxl
+python3 build_app.py controle.xlsx app_tpl.html saida_artifact.html saida_local.html \
+        medidas_itens.xlsx saldo_protheus.xlsx
+```
+
+Abra o `saida_local.html` no navegador.
+
+> Recalcule a planilha no Excel ou no LibreOffice antes de gerar, porque o openpyxl não calcula fórmulas.
+
+## Tecnologias
+
+HTML, CSS e JavaScript puros · three.js (3D) · Python + openpyxl (build) · ZPL (etiquetas Zebra)
+
+## Visual
+
+Fontes Inter (texto), Oswald (títulos e números) e JetBrains Mono (rótulos). Cores vermelho `#E60000` e vinho `#7A1414` sobre fundo claro.
+
+## Autor
+
+Breno Nardone, logística e supply chain.
