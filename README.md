@@ -20,8 +20,9 @@ App web de página única para controlar o estoque de materiais de marketing de 
 
 ### Contagem guiada
 
-- **Marketing:** um endereço e um produto por vez, em ordem aleatória. O conferente digita a quantidade sem ver o saldo. Se bater, fica verde e já aparece o próximo. Se não bater, ele faz a 2ª contagem. Usa o mesmo registro do Inventário cego, então o que se conta numa tela aparece na outra.
+- **Marketing:** importa o *relatório de endereços* do estoque de marketing (colunas Endereço, WMS, Código, Descrição e Quantidade) e mostra um endereço e um produto por vez, em ordem aleatória. O conferente digita a quantidade sem ver o saldo. Se bater, fica verde e já aparece o próximo. Se não bater, ele faz a 2ª contagem. Quando o app é gerado com a base embutida e nenhuma lista foi importada, usa o mesmo registro do Inventário cego.
 - **Expedição (P.A.):** importa o *Relatório de Posições Ocupadas* do WMS (ou qualquer planilha com Endereço/Alocado, Código e Quantidade) e segue a rua em sequência, separada em lado ímpar e lado par. Cada endereço mostra produto, lote, posição de baixa e quantidade. O conferente marca **Bate** ou **Divergência** e digita o que encontrou. A lista e as contagens ficam salvas só no aparelho, e o resultado sai em Excel.
+- **Perdidos (Expedição):** registra posições que têm palete mas não constam na planilha importada (endereço, código, lote, quantidade e observação). Saem numa aba própria do Excel.
 
 Também gera a **etiqueta 10x10** de cada lote (prévia, impressão e ZPL para impressora Zebra).
 
@@ -56,7 +57,7 @@ Abra o `saida_local.html` no navegador.
 
 ### Versão sem dados
 
-O `Marketing_GLP.html` deste repositório é o app já gerado, mas com a base **vazia**: nenhum item, saldo, medida ou capítulo da telemetria. Ele abre no navegador e mostra todas as telas e a estrutura do armazém (ruas, vagas de chão e porta-paletes), só que sem estoque. A senha de "Restaurar planilha original" também ficou de fora, então esse botão não funciona nesta versão.
+O `Marketing_GLP.html` deste repositório é o app já gerado e publicado no GitHub Pages (https://brenonardone.github.io/estoquemarketing/), mas com a base **vazia**: nenhum item, saldo, medida ou capítulo da telemetria. Ele abre no navegador e mostra todas as telas e a estrutura do armazém (ruas, vagas de chão e porta-paletes), só que sem estoque. A senha de "Restaurar planilha original" também ficou de fora, então esse botão não funciona nesta versão.
 
 > Recalcule a planilha no Excel ou no LibreOffice antes de gerar, porque o openpyxl não calcula fórmulas.
 
