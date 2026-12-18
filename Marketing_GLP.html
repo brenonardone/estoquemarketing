@@ -437,6 +437,40 @@ tr.pxflag td{background:rgba(230,0,0,.06)}
 .cgadd{border:1px dashed var(--line);border-radius:12px;padding:11px 13px;display:flex;flex-direction:column;gap:8px}.cgadd .row{display:flex;gap:8px;flex-wrap:wrap}
 .cgft{display:flex;gap:8px;flex-wrap:wrap}
 .pill.cgr{background:var(--red-soft);color:var(--red)}
+/* Contagem guiada (Marketing e Expedição) */
+.fo{max-width:560px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.fo .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.fo .top input,.fo .top select{font:16px var(--f-ui);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px;background:var(--surface);color:var(--fg)}
+.fo .top input{width:180px}
+.fo .pg{font:600 13px var(--f-mono);color:var(--muted)}
+.fo .card1{border:2px solid var(--line);border-radius:18px;background:var(--surface);padding:22px 20px;display:flex;flex-direction:column;gap:16px;transition:background .15s,border-color .15s;box-shadow:0 10px 24px -14px rgba(34,26,22,.16),0 28px 56px -34px rgba(122,20,20,.26)}
+.fo .card1.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 13%,var(--surface))}
+.fo .card1.nok{border-color:var(--red);background:var(--red-soft)}
+.fo small.l{display:block;font:600 11px var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.fo .end{font:700 44px/1 var(--f-head);color:var(--maroon);word-break:break-all}
+.fo .prod{border:1px dashed #e9c4c0;border-radius:10px;padding:8px 10px;background:rgba(251,218,218,.35)}
+.fo .prod b{display:block;font:600 20px var(--f-mono);color:var(--red)}
+.fo .prod span{font-size:17px;font-weight:600}
+.fo .dados{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fo .dados div{border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:rgba(255,255,255,.8)}
+.fo .dados b{display:block;font:700 22px var(--f-head);color:var(--fg);word-break:break-all}
+.fo .qtd{text-align:center;border:2px solid var(--line);border-radius:14px;padding:10px;background:rgba(255,255,255,.85)}
+.fo .qtd b{display:block;font:700 56px/1.05 var(--f-head);color:var(--fg)}
+.fo input.q{font:700 34px var(--f-head);text-align:center;border:2px solid var(--line);border-radius:12px;padding:10px;min-height:64px;width:100%;background:var(--surface);color:var(--fg)}
+.fo .btns{display:flex;gap:10px;flex-wrap:wrap}.fo .btns button,.fo .btns .btnlike{min-height:54px;font-size:17px;flex:1}.fo .btns .sk{flex:0 0 auto;padding:0 18px}
+.fo .btns .sm{min-height:44px;font-size:14px;font-weight:600}
+.fo .ximp{flex:1;display:flex}.fo .btnlike{display:flex;align-items:center;justify-content:center;width:100%;border-radius:10px;cursor:pointer;padding:0 14px;color:#fff;font-weight:600;text-transform:uppercase;letter-spacing:.02em;font-size:13.5px;white-space:nowrap;background:linear-gradient(115deg,#ff2d1f,#e60000 50%,#a80d0d);box-shadow:0 8px 18px -10px rgba(230,0,0,.7)}
+.fo .ximp input:focus-visible+.btnlike{outline:2px solid var(--accent);outline-offset:2px}
+.fo button.go{background:linear-gradient(115deg,#2fae75,#1B8A5A);border-color:#157048;color:#fff;box-shadow:0 8px 18px -10px rgba(27,138,90,.8)}
+.fo button.no{background:linear-gradient(115deg,#ff2d1f,#e60000 50%,#a80d0d);border-color:#c00000;color:#fff;box-shadow:0 8px 18px -10px rgba(230,0,0,.7)}
+.fo button.dan{color:var(--crit);border-color:var(--crit);background:transparent}
+.fo .msg{font:700 20px var(--f-head);text-align:center}
+.fo .bar{height:8px;border-radius:4px;background:var(--surface2);overflow:hidden}.fo .bar i{display:block;height:100%;background:var(--ok)}
+.fo .fim{text-align:center;padding:30px 10px}.fo .fim h2{font:700 30px var(--f-head);color:var(--ok);margin:0 0 8px}
+.fo td button.sm{padding:3px 8px;font-size:12.5px}
+.gmodo{display:flex;gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
+.gmodo button{flex:1;border:0;border-radius:0;min-height:46px;font:700 14px var(--f-ui);background:transparent;color:var(--muted)}
+.gmodo button[aria-pressed="true"]{background:var(--maroon);color:#fff}
 </style>
 
 <div class="app">
@@ -451,6 +485,7 @@ tr.pxflag td{background:rgba(230,0,0,.06)}
       <a href="#protheus" data-v="protheus">Planilha x Protheus</a>
       <a href="#telemetria" data-v="telemetria">Telemetria</a>
       <a href="#inventario-cego" data-v="inventario-cego">Inventário cego</a>
+      <a href="#contagem-guiada" data-v="contagem-guiada">Contagem guiada</a>
 <u id="nmov" hidden></u>
     </div>
     <div class="side-foot" id="sfoot"></div>
@@ -1197,8 +1232,8 @@ var CGK='estoqueMkt.cego.v1',CG={},CGU={r:null,q:'',a:null},CGDB=null;
 try{CG=JSON.parse(localStorage.getItem(CGK)||'{}')||{}}catch(e){CG={}}
 function cgSave(){try{localStorage.setItem(CGK,JSON.stringify(CG))}catch(e){}}
 function cgUser(){try{return localStorage.getItem(CGK+'.u')||''}catch(e){return ''}}
-function cgItens(c){var o={};(byA[c]||[]).forEach(function(l){if(!o[l.c])o[l.c]={c:l.c,q:0};o[l.c].q+=l.q||0});
-  var it=(CG[c]||{}).it||{};Object.keys(it).forEach(function(k){if(!o[k])o[k]={c:k,q:it[k].s||0}});
+function cgItens(c){var o={},sk=function(k){return /^Y/.test(c)&&/^MR/.test(k)};(byA[c]||[]).forEach(function(l){if(sk(l.c))return;if(!o[l.c])o[l.c]={c:l.c,q:0};o[l.c].q+=l.q||0});
+  var it=(CG[c]||{}).it||{};Object.keys(it).forEach(function(k){if(!sk(k)&&!o[k])o[k]={c:k,q:it[k].s||0}});
   return Object.keys(o).sort().map(function(k){return o[k]})}
 function cgAdrs(){return ADR.filter(function(a){return a.c!=='SEMEND'&&((byA[a.c]||[]).length||CG[a.c])})}
 function cgSt(a,i){var r=((CG[a]||{}).it||{})[i.c];if(!r||r.c1==null)return null;var s=r.s!=null?r.s:i.q;if(r.c1===s)return 'ok';if(r.c2==null)return 'rec';return r.c2===s?'ok':'div'}
@@ -1408,6 +1443,152 @@ function build3D(){
   var running=false;T.loop=function(){if(running)return;running=true;(function f(){if(!T.on){running=false;return}requestAnimationFrame(f);
     if(goal&&goal.t>0){cam.position.lerp(goal.p,.08);controls.target.lerp(goal.l,.08);goal.t--}controls.update();renderer.render(scene,cam)})()};
   return T}
+
+// ---------- Contagem guiada (17/12/2026): Marketing (cega, aleatória, mesmo estado do Inventário cego)
+// e Expedição / P.A. (sequencial por lado ímpar e par, com lote e posição de baixa; lista vem de planilha importada)
+var GMK='estoqueMkt.guiada.modo',GM=(function(){try{return localStorage.getItem(GMK)==='ex'?'ex':'mk'}catch(e){return 'mk'}})();
+function gModo(){return '<div class="gmodo" role="group" aria-label="Tipo de contagem"><button id="gm_mk" aria-pressed="'+(GM==='mk')+'">Marketing</button><button id="gm_ex" aria-pressed="'+(GM==='ex')+'">Expedição (P.A.)</button></div>'}
+function gBindModo(m){['mk','ex'].forEach(function(k){var b=$('gm_'+k);if(b)b.onclick=function(){if(GM===k)return;GM=k;try{localStorage.setItem(GMK,k)}catch(e){}FO.fl=null;EX.fl=null;EX.dv=false;vGuiada(m)}})}
+function vGuiada(m){if(GM==='ex')vExp(m);else vFoco(m);gBindModo(m)}
+function gData(){var d=new Date(),p=function(n){return ('0'+n).slice(-2)};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())}
+function gBaixar(nome,wb){baixar(nome,new Blob([XLSX.write(wb,{type:'array',bookType:'xlsx'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})).then(function(r){if(r!=='ok'&&r!=='declined')toast(r,1)})}
+
+// ---- Marketing: um endereço + produto por vez, ordem aleatória, sem mostrar o saldo
+function fPend(){var o=[];cgAdrs().forEach(function(a){cgItens(a.c).forEach(function(i){var t=cgSt(a.c,i);if(t!=='ok'&&t!=='div')o.push({a:a.c,i:i})})});return o}
+function fTot(){var n=0,d=0;cgAdrs().forEach(function(a){cgItens(a.c).forEach(function(i){n++;var t=cgSt(a.c,i);if(t==='ok'||t==='div')d++})});return [d,n]}
+var FO={cur:null,fl:null,tab:'c',q:''};
+function fTabs(){var n=cgLinhas().length;return '<div class="tabs"><button id="ft0" aria-pressed="'+(FO.tab==='c')+'">Contagem</button><button id="ft1" aria-pressed="'+(FO.tab==='l')+'">Contados ('+fmt(n)+')</button></div>'}
+function fBindTabs(m){$('ft0').onclick=function(){FO.tab='c';FO.fl=null;vGuiada(m)};$('ft1').onclick=function(){FO.tab='l';vGuiada(m)}}
+function vLista(m){var q=nrm(FO.q.trim()),L=cgLinhas().sort(function(a,b){return (b.t||'')<(a.t||'')?-1:1}),V=L.filter(function(l){return !q||nrm(l.a+' '+lab(l.a)+' '+l.c+' '+l.d+' '+l.by).indexOf(q)>=0}),ok=L.filter(function(l){return l.st==='Bateu'}).length;
+  m.innerHTML='<div class="wrap">'+banner()+'<div class="fo" style="max-width:900px">'+gModo()+fTabs()+'<div class="top"><span class="pg">'+fmt(L.length)+' contados · <span style="color:var(--ok)">'+fmt(ok)+' bateram</span> · <span style="color:var(--red)">'+fmt(L.length-ok)+' não bateram</span></span><span class="btns"><button id="fxl">Baixar Excel</button></span></div>'+
+  '<div class="cgsr"><input id="flq" type="search" placeholder="Buscar endereço, código, descrição ou conferente" value="'+esc(FO.q)+'" aria-label="Buscar"></div>'+
+  (V.length?'<div class="tw"><table><thead><tr><th>Hora</th><th>Endereço</th><th>Código</th><th>Descrição</th><th class="num">1ª</th><th class="num">2ª</th><th>Situação</th><th>Conferente</th></tr></thead><tbody>'+V.map(function(l){var b=l.st==='Bateu';return '<tr><td class="mono">'+(l.t?new Date(l.t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):'')+'</td><td class="mono">'+esc(lab(l.a))+'</td><td class="mono">'+esc(l.c)+'</td><td>'+esc(l.d)+'</td><td class="num">'+fmt(l.c1)+'</td><td class="num">'+(l.c2==null?'':fmt(l.c2))+'</td><td><span class="pill '+(b?'g':'cgr')+'">'+esc(l.st)+'</span></td><td>'+esc(l.by||'')+'</td></tr>'}).join('')+'</tbody></table></div>':'<div class="empty">Nada contado ainda.</div>')+'</div></div>';
+  fBindTabs(m);bindFim(m);$('flq').oninput=function(){FO.q=this.value;var p=this.selectionStart;vLista(m);gBindModo(m);var f=$('flq');f.focus();try{f.setSelectionRange(p,p)}catch(e){}}}
+function fPick(skip){var p=fPend();if(!p.length)return null;if(skip&&p.length>1)p=p.filter(function(x){return !(x.a===skip.a&&x.i.c===skip.i.c)});return p[Math.floor(Math.random()*p.length)]}
+function vFoco(m){cgDb();if(FO.tab==='l'){vLista(m);return}
+  var p=fPend();if(!FO.cur||!p.some(function(x){return x.a===FO.cur.a&&x.i.c===FO.cur.i.c}))FO.cur=fPick();
+  var t=fTot(),pc=t[1]?t[0]/t[1]*100:0,u=cgUser(),h='<div class="wrap">'+banner()+'<div class="fo">'+gModo()+fTabs()+'<div class="top"><input id="cgu" placeholder="Nome do conferente" aria-label="Nome do conferente" value="'+esc(u)+'"><span class="pg">'+fmt(t[0])+' / '+fmt(t[1])+' contados</span></div><div class="bar"><i style="width:'+pc+'%"></i></div>';
+  if(!FO.cur){h+='<div class="card1 ok fim"><h2>'+(t[1]?'✓ Tudo contado':'Nada para contar')+'</h2><p>'+(t[1]?'Nenhum item pendente.':'Não há itens com saldo no estoque de marketing.')+'</p>'+(t[1]?'<div class="btns"><button class="pri" id="fxl">Baixar Excel</button></div>':'')+'</div></div></div>';m.innerHTML=h;fBindTabs(m);bindFim(m);return}
+  var a=FO.cur.a,i=FO.cur.i,st=cgSt(a,i),rec=st==='rec',cls=FO.fl?FO.fl.c:'',nomeA=lab(a);
+  h+='<div class="card1 '+cls+'"><div><small class="l">Endereço</small><div class="end">'+esc(nomeA)+'</div>'+(nomeA!==a?'<div class="cghi">'+esc(a)+'</div>':'')+'</div>'+
+   '<div class="prod"><small class="l">Produto</small><b>'+esc(i.c)+'</b><span>'+esc(pd(i.c))+'</span></div>'+
+   (FO.fl?'<div class="msg" style="color:'+(FO.fl.c==='ok'?'var(--ok)':'var(--red)')+'">'+FO.fl.t+'</div>':(rec?'<div class="msg" style="color:var(--red)">✗ Não bateu. Conte de novo com calma.</div>':''))+
+   '<input class="q" id="fq" inputmode="numeric" pattern="[0-9]*" placeholder="'+(rec?'2ª contagem':'Quantidade contada')+'" aria-label="Quantidade contada"'+(FO.fl?' disabled':'')+'>'+
+   '<div class="btns"><button class="ghost sk" id="fsk"'+(FO.fl?' disabled':'')+'>Pular</button><button class="pri" id="fok"'+(FO.fl?' disabled':'')+'>'+(rec?'Confirmar 2ª':'Confirmar')+'</button></div></div></div></div>';
+  m.innerHTML=h;fBindTabs(m);$('cgu').onchange=function(){try{localStorage.setItem(CGK+'.u',this.value.trim())}catch(e){}};
+  var q=$('fq');if(q&&!FO.fl)q.focus();
+  q.onkeydown=function(e){if(e.key==='Enter')fConf()};$('fok').onclick=fConf;
+  $('fsk').onclick=function(){FO.cur=fPick(FO.cur);vGuiada(m)}}
+function bindFim(m){var b=$('fxl');if(!b)return;b.onclick=function(){if(!window.XLSX){toast('Excel indisponível',1);return}
+  var ws=XLSX.utils.aoa_to_sheet(cgTab());ws['!cols']=[10,15,10,46,9,11,11,9,10,14,16,18].map(function(w){return {wch:w}});var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Inventário cego');
+  gBaixar('inventario_cego_'+gData()+'.xlsx',wb)}}
+function fConf(){if(FO.fl||!FO.cur||FO.tab!=='c')return;var m=$('view'),el=$('fq'),v=el.value.trim();if(!/^\d+$/.test(v)){toast('Digite só números',1);el.focus();return}
+  var c=FO.cur.a,i=FO.cur.i,n=+v,x=cgNovo(c),r=x.it[i.c]||(x.it[i.c]={}),u=($('cgu')&&$('cgu').value.trim())||cgUser(),tm=new Date().toISOString();
+  if(r.c1==null){r.c1=n;r.s=i.q;r.t1=tm}else{r.c2=n;r.t2=tm}if(u)r.by=u;cgPersist(c);
+  var s=cgSt(c,i);
+  if(s==='rec'){vGuiada(m);return}
+  FO.fl=s==='ok'?{c:'ok',t:'✓ Bateu'}:{c:'nok',t:'✗ Divergência registrada'};vGuiada(m);
+  setTimeout(function(){FO.fl=null;FO.cur=fPick();if(cur==='contagem-guiada'&&GM==='mk'&&FO.tab==='c')vGuiada($('view'))},s==='ok'?700:1100)}
+
+// ---- Expedição (P.A.): lista importada de planilha, guardada só neste aparelho
+var EXK='estoqueMkt.expedicao.v1',EX={fl:null,dv:false,tab:null,q:''},XS=(function(){try{var o=JSON.parse(localStorage.getItem(EXK)||'null');if(o&&o.v===1&&o.itens)return o}catch(e){}return null})();
+function xSave(){try{localStorage.setItem(EXK,JSON.stringify(XS));return true}catch(e){toast('Não deu para salvar neste aparelho. Baixe o Excel com frequência.',1);return false}}
+var XN={I:'Lado ímpar',P:'Lado par'};
+function xEnd(t){var s=up(t),m=s.match(/^([A-Z]+)(\d{2})(\d{2})([A-Z]*)$/)||s.replace(/[-_\/]/g,'.').match(/^([A-Z]+)\.(\d{1,3})\.(\d{1,2})()$/);if(m)return {r:m[1],m:+m[2],n:+m[3]};return {r:'Outros',m:0,n:0}}
+function xRuas(){var o={};XS.itens.forEach(function(x){o[x.r]=1});return Object.keys(o).sort(function(a,b){return (a==='Outros')-(b==='Outros')||(a<b?-1:a>b?1:0)})}
+function xLado(r,ld){return XS.itens.filter(function(x){return x.r===r&&x.ld===ld})}
+function xSt(x){var r=XS.r[x.id];return r?r.s:null}
+function xCnt(a){var ok=0,dv=0;a.forEach(function(x){var s=xSt(x);if(s==='ok')ok++;else if(s==='div')dv++});return {t:a.length,ok:ok,dv:dv,d:ok+dv,p:a.length-ok-dv}}
+function xPick(a,from){for(var i=Math.max(0,from);i<a.length;i++)if(!xSt(a[i]))return i;for(var j=0;j<Math.min(from,a.length);j++)if(!xSt(a[j]))return j;return -1}
+function xCur(r,ld){var a=xLado(r,ld),k=r+':'+ld,c=XS.cur[k];if(c==null||c>=a.length||(c>=0&&xSt(a[c])&&!EX.fl&&!(EX.ver===k+':'+c)))c=XS.cur[k]=xPick(a,c!=null&&c>=0?c:0);if(c<0&&xCnt(a).p)c=XS.cur[k]=xPick(a,0);return c}
+function xNorm(h){return nrm(h).replace(/[^A-Z0-9]/g,'')}
+function xCols(row){var c={};row.forEach(function(h,i){var H=xNorm(h);if(!H)return;
+  if(c.p==null&&H.indexOf('BAIXA')>=0)c.p=i;
+  else if(c.a==null&&(/^END/.test(H)||H==='ALOCADO'||H==='LOCAL'||H==='LOCALIZACAO'))c.a=i;
+  else if(c.c==null&&(/^COD/.test(H)||H==='PRODUTO'||H==='SKU'||H==='ITEM'))c.c=i;
+  else if(c.d==null&&/^DESC/.test(H))c.d=i;
+  else if(c.l==null&&/^LOTE/.test(H))c.l=i;
+  else if(c.q==null&&(/^QT/.test(H)||/^QUANT/.test(H)||/^SALDO/.test(H)))c.q=i});return c}
+function xNum(v){if(typeof v==='number')return Math.round(v);var s=String(v==null?'':v).trim().replace(/\s/g,'');if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');s=s.replace(',','.');var n=Number(s);return isFinite(n)&&s!==''?Math.round(n):null}
+function xImport(file,m){if(!window.XLSX){toast('Excel indisponível: o app precisa de internet para ler planilhas.',1);return}
+  var rd=new FileReader();rd.onload=function(){try{var wb=XLSX.read(new Uint8Array(rd.result),{type:'array'}),ws=wb.Sheets[wb.SheetNames[0]],
+    T=XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:''}),R=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''}),hi=-1,c=null;
+    for(var i=0;i<Math.min(15,T.length);i++){var k=xCols(T[i]);if(k.a!=null&&k.c!=null&&k.q!=null){hi=i;c=k;break}}
+    if(hi<0){toast('Não achei as colunas Endereço, Código e Quantidade na primeira aba.',1);return}
+    var g=function(row,k){return c[k]==null?'':String(row[c[k]]==null?'':row[c[k]]).trim()},it=[],sem=0;
+    for(var j=hi+1;j<T.length;j++){var a=g(T[j],'a'),cd=g(T[j],'c');if(!a&&!cd)continue;var q=xNum(R[j][c.q]);if(!a||!cd||q==null){sem++;continue}
+      var e=xEnd(a);it.push({a:up(a),r:e.r,m:e.m,n:e.n,c:cd,d:g(T[j],'d'),l:g(T[j],'l'),p:g(T[j],'p'),q:q})}
+    if(!it.length){toast('A planilha não tem linhas com endereço, código e quantidade.',1);return}
+    it.sort(function(x,y){return x.r<y.r?-1:x.r>y.r?1:x.m-y.m||x.n-y.n||(x.c<y.c?-1:x.c>y.c?1:0)||(x.l<y.l?-1:1)});
+    it.forEach(function(x,k){x.id=k;x.ld=x.m%2?'I':'P'});
+    XS={v:1,fonte:file.name,imp:new Date().toISOString(),itens:it,r:{},cur:{},rua:it[0].r,lado:'I',user:XS?XS.user:cgUser()};
+    if(!xLado(XS.rua,'I').length)XS.lado='P';xSave();EX={fl:null,dv:false,tab:null,q:''};
+    toast(fmt(it.length)+' endereços importados'+(sem?' · '+fmt(sem)+' linhas incompletas ignoradas':''));vGuiada(m)}catch(err){toast('Não consegui ler esse arquivo: '+err.message,1)}};
+  rd.readAsArrayBuffer(file)}
+function xModelo(){if(!window.XLSX){toast('Excel indisponível',1);return}var ws=XLSX.utils.aoa_to_sheet([['Endereço','Código','Descrição','Lote','Posição de baixa','Quantidade']]);ws['!cols']=[12,12,46,14,16,12].map(function(w){return {wch:w}});
+  var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Contagem');gBaixar('modelo_contagem_expedicao.xlsx',wb)}
+function xImpHtml(t){return '<label class="ximp"><input type="file" id="xfile" accept=".xlsx,.xls,.csv" hidden><span class="pri btnlike">'+t+'</span></label>'}
+function xBindImp(m){var f=$('xfile');if(f)f.onchange=function(){if(this.files&&this.files[0])xImport(this.files[0],m)};var b=$('xmod');if(b)b.onclick=xModelo}
+function vExp(m){var h='<div class="wrap">'+banner()+'<div class="fo">'+gModo();
+  if(!XS||!XS.itens.length){h+='<div class="card1"><div><small class="l">Expedição · produto acabado</small><div class="msg" style="text-align:left">Importe a lista de endereços para começar</div></div>'+
+    '<p class="note">Use o <b>Relatório de Posições Ocupadas</b> do WMS, ou qualquer planilha com as colunas <b>Endereço</b> (ou <b>Alocado</b>), <b>Código</b> e <b>Quantidade</b> (obrigatórias) e, se tiver, <b>Descrição</b>, <b>Lote</b> e <b>Posição de baixa</b>. O endereço no formato rua + módulo + nível (ex.: A3004) separa a contagem em lado ímpar e lado par.</p>'+
+    '<p class="note">A lista e as contagens ficam salvas só neste aparelho, neste navegador.</p>'+
+    '<div class="btns">'+xImpHtml('Importar planilha')+'<button class="ghost sm" id="xmod">Baixar modelo</button></div></div></div></div>';m.innerHTML=h;xBindImp(m);return}
+  var ruas=xRuas();if(ruas.indexOf(XS.rua)<0)XS.rua=ruas[0];var rua=XS.rua,tab=EX.tab||XS.lado,ci=xCnt(xLado(rua,'I')),cp=xCnt(xLado(rua,'P')),ct=xCnt(XS.itens);
+  if(tab!=='l'&&!(tab==='I'?ci:cp).t&&(tab==='I'?cp:ci).t)tab=XS.lado=tab==='I'?'P':'I';
+  h+=(ruas.length>1?'<div class="top"><label class="pg">Rua <select id="xrua">'+ruas.map(function(r){return '<option'+(r===rua?' selected':'')+'>'+esc(r)+'</option>'}).join('')+'</select></label></div>':'')+
+   '<div class="tabs"><button data-t="I" aria-pressed="'+(tab==='I')+'">Ímpar ('+ci.d+'/'+ci.t+')</button><button data-t="P" aria-pressed="'+(tab==='P')+'">Par ('+cp.d+'/'+cp.t+')</button><button data-t="l" aria-pressed="'+(tab==='l')+'">Contados ('+fmt(ct.d)+')</button></div>';
+  if(tab==='l'){xLista(m,h,ct);return}
+  var ld=tab,a=xLado(rua,ld),c=ld==='I'?ci:cp,idx=xCur(rua,ld),pc=c.t?c.d/c.t*100:0;
+  h+='<div class="top"><input id="xu" placeholder="Nome do conferente" aria-label="Nome do conferente" value="'+esc(XS.user||'')+'"><span class="pg">Rua '+esc(rua)+' · '+fmt(c.d)+' / '+fmt(c.t)+' contados</span></div><div class="bar"><i style="width:'+pc+'%"></i></div>';
+  if(idx<0){var o=ld==='I'?'P':'I',po=(o==='I'?ci:cp).p;
+    h+='<div class="card1 ok fim"><h2>✓ '+XN[ld]+' concluído</h2><p>'+fmt(c.ok)+' bateram · '+fmt(c.dv)+' com divergência.</p><div class="btns">'+(po?'<button class="pri" id="xgo">Ir para '+XN[o].toLowerCase()+' ('+fmt(po)+' pendentes)</button>':'')+'<button class="pri" id="xxl">Baixar Excel</button></div></div>'}
+  else{var it=a[idx],r=XS.r[it.id],cls=EX.fl?EX.fl.c:(r?(r.s==='ok'?'ok':'nok'):''),busy=!!EX.fl,msg=EX.fl?EX.fl.t:(r?(r.s==='ok'?'✓ Bateu':'✗ Divergência · encontrado '+fmt(r.f)):'');
+    h+='<div class="card1 '+cls+'"><div><small class="l">Endereço</small><div class="end">'+esc(it.a)+'</div><div class="cghi">'+XN[ld]+(it.m?' · módulo '+('0'+it.m).slice(-2)+' · nível '+('0'+it.n).slice(-2):'')+' · item '+fmt(idx+1)+' de '+fmt(a.length)+'</div></div>'+
+     '<div class="prod"><small class="l">Produto</small><b>'+esc(it.c)+'</b><span>'+esc(it.d)+'</span></div>'+
+     '<div class="dados"><div><small class="l">Lote</small><b>'+esc(it.l||'—')+'</b></div><div><small class="l">Posição de baixa</small><b>'+esc(it.p||'—')+'</b></div></div>'+
+     '<div class="qtd"><small class="l">Quantidade</small><b>'+fmt(it.q)+'</b></div>'+
+     (msg?'<div class="msg" style="color:'+(cls==='ok'?'var(--ok)':'var(--red)')+'">'+msg+'</div>':'');
+    if(EX.dv&&!busy)h+='<input class="q" id="xq" inputmode="numeric" pattern="[0-9]*" placeholder="Quantidade encontrada" aria-label="Quantidade encontrada"><div class="btns"><button class="ghost" id="xcx">Cancelar</button><button class="no" id="xdv">Registrar divergência</button></div>';
+    else h+='<div class="btns"><button class="go" id="xok"'+(busy?' disabled':'')+'>✓ Bate</button><button class="no" id="xno"'+(busy?' disabled':'')+'>✗ Divergência</button></div>'+
+     '<div class="btns"><button class="ghost sm" id="xpv"'+(busy||idx<1?' disabled':'')+'>← Anterior</button><button class="ghost sm" id="xsk"'+(busy?' disabled':'')+'>Pular →</button></div>';
+    h+='</div>'}
+  h+=xRodape()+'</div></div>';m.innerHTML=h;xBindTabs(m);
+  if($('xu'))$('xu').onchange=function(){XS.user=this.value.trim();xSave()};
+  if($('xxl'))$('xxl').onclick=xXlsx;if($('xgo'))$('xgo').onclick=function(){EX.tab=XS.lado=ld==='I'?'P':'I';xSave();vGuiada(m)};
+  if(idx<0)return;
+  if($('xok'))$('xok').onclick=function(){xGrava('ok',a[idx].q)};
+  if($('xno'))$('xno').onclick=function(){EX.dv=true;vGuiada(m)};
+  if($('xcx'))$('xcx').onclick=function(){EX.dv=false;vGuiada(m)};
+  if($('xdv'))$('xdv').onclick=xConf;
+  if($('xq')){$('xq').focus();$('xq').onkeydown=function(e){if(e.key==='Enter')xConf()}}
+  if($('xpv'))$('xpv').onclick=function(){XS.cur[rua+':'+ld]=idx-1;EX.ver=rua+':'+ld+':'+(idx-1);xSave();vGuiada(m)};
+  if($('xsk'))$('xsk').onclick=function(){EX.ver=null;XS.cur[rua+':'+ld]=xPick(a,idx+1);xSave();vGuiada(m)}}
+function xRodape(){return '<div class="note">Lista: '+esc(XS.fonte)+', importada em '+new Date(XS.imp).toLocaleString('pt-BR')+'. As contagens ficam salvas neste aparelho; abra sempre o mesmo arquivo, no mesmo navegador, para continuar de onde parou.</div>'}
+function xBindTabs(m){Array.prototype.forEach.call(m.querySelectorAll('.tabs button[data-t]'),function(b){b.onclick=function(){var t=b.getAttribute('data-t');EX.fl=null;EX.dv=false;EX.ver=null;EX.tab=t;if(t!=='l'){XS.lado=t;xSave()}vGuiada(m)}});
+  var s=$('xrua');if(s)s.onchange=function(){XS.rua=this.value;EX.fl=null;EX.dv=false;xSave();vGuiada(m)}}
+function xConf(){var v=$('xq').value.trim();if(!/^\d+$/.test(v)){toast('Digite só números',1);$('xq').focus();return}xGrava('div',+v)}
+function xGrava(s,f){if(EX.fl)return;var rua=XS.rua,ld=EX.tab||XS.lado,a=xLado(rua,ld),idx=xCur(rua,ld),it=a[idx];if(!it)return;
+  XS.r[it.id]={s:s,f:f,t:new Date().toISOString(),by:XS.user||''};xSave();EX.dv=false;EX.ver=null;
+  EX.fl=s==='ok'?{c:'ok',t:'✓ Bateu'}:{c:'nok',t:'✗ Divergência registrada'};vGuiada($('view'));
+  setTimeout(function(){EX.fl=null;var k=rua+':'+ld;if(XS.cur[k]===idx)XS.cur[k]=xPick(a,idx+1);xSave();if(cur==='contagem-guiada'&&GM==='ex'&&XS.rua===rua&&(EX.tab||XS.lado)===ld)vGuiada($('view'))},s==='ok'?600:1000)}
+function xLista(m,h,c){var q=nrm(EX.q.trim()),A=XS.itens.filter(function(x){return xSt(x)}).sort(function(a,b){return XS.r[a.id].t<XS.r[b.id].t?1:-1}),
+  V=A.filter(function(x){return !q||nrm(x.a+' '+x.c+' '+x.d+' '+x.l+' '+(XS.r[x.id].by||'')).indexOf(q)>=0});
+  m.innerHTML=h.replace('<div class="fo">','<div class="fo" style="max-width:900px">')+'<div class="top"><span class="pg">'+fmt(c.d)+' contados · <span style="color:var(--ok)">'+fmt(c.ok)+' bateram</span> · <span style="color:var(--red)">'+fmt(c.dv)+' divergências</span> · '+fmt(c.p)+' pendentes</span><button class="pri" id="xxl">Baixar Excel</button></div>'+
+  '<div class="cgsr"><input id="xlq" type="search" placeholder="Buscar endereço, código, lote ou descrição" value="'+esc(EX.q)+'" aria-label="Buscar"></div>'+
+  (V.length?'<div class="tw"><table><thead><tr><th>Hora</th><th>Endereço</th><th>Código</th><th>Lote</th><th class="num">Sistema</th><th class="num">Contado</th><th>Situação</th><th>Conferente</th><th></th></tr></thead><tbody>'+V.map(function(x){var r=XS.r[x.id],b=r.s==='ok';return '<tr><td class="mono">'+new Date(r.t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'</td><td class="mono">'+esc(x.a)+'</td><td class="mono">'+esc(x.c)+'</td><td class="mono">'+esc(x.l)+'</td><td class="num">'+fmt(x.q)+'</td><td class="num">'+fmt(r.f)+'</td><td><span class="pill '+(b?'g':'cgr')+'">'+(b?'Bateu':'Divergência')+'</span></td><td>'+esc(r.by||'')+'</td><td><button class="sm" data-id="'+x.id+'">Abrir</button></td></tr>'}).join('')+'</tbody></table></div>':'<div class="empty">Nada contado ainda.</div>')+
+  '<div class="btns">'+xImpHtml('Importar outra lista')+'<button class="ghost sm" id="xmod">Baixar modelo</button><button class="dan sm" id="xrs">Zerar contagem</button></div>'+xRodape()+'</div></div>';
+  xBindTabs(m);gBindModo(m);xBindImp(m);$('xxl').onclick=xXlsx;
+  var f0=$('xfile');if(f0)f0.onclick=function(e){if(A.length&&!confirm('Importar outra lista apaga as '+fmt(A.length)+' contagens desta. Baixe o Excel antes se precisar. Continuar?'))e.preventDefault()};
+  $('xlq').oninput=function(){EX.q=this.value;var p=this.selectionStart;vGuiada(m);var f=$('xlq');f.focus();try{f.setSelectionRange(p,p)}catch(e){}};
+  Array.prototype.forEach.call(m.querySelectorAll('button[data-id]'),function(b){b.onclick=function(){var x=XS.itens[+b.getAttribute('data-id')];if(!x)return;XS.rua=x.r;XS.lado=EX.tab=x.ld;var ix=xLado(x.r,x.ld).indexOf(x);XS.cur[x.r+':'+x.ld]=ix;EX.ver=x.r+':'+x.ld+':'+ix;EX.fl=null;EX.dv=false;xSave();vGuiada(m)}});
+  $('xrs').onclick=function(){if(!confirm('Apagar TODA a contagem de expedição neste aparelho?'))return;if(!confirm('Tem certeza? Isso não pode ser desfeito. Baixe o Excel antes se precisar.'))return;XS.r={};XS.cur={};xSave();toast('Contagem zerada');vGuiada(m)}}
+function xXlsx(){if(!window.XLSX){toast('Excel indisponível',1);return}
+  var rows=[['Rua','Lado','Endereço','Código','Descrição','Lote','Posição de baixa','Qtd sistema','Situação','Qtd contada','Diferença','Conferente','Data/hora']];
+  XS.itens.forEach(function(x){var r=XS.r[x.id];rows.push([x.r,XN[x.ld].replace('Lado ',''),x.a,x.c,x.d,x.l,x.p,x.q,r?(r.s==='ok'?'Bateu':'Divergência'):'Pendente',r?r.f:'',r?r.f-x.q:'',r?r.by:'',r?new Date(r.t).toLocaleString('pt-BR'):''])});
+  var ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[6,8,10,12,46,12,16,12,13,12,10,16,18].map(function(w){return {wch:w}});
+  var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Expedição');gBaixar('inventario_expedicao_'+gData()+'.xlsx',wb)}
+VIEWS['contagem-guiada']=vGuiada;
 
 fillLists();render();
 })();
