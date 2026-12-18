@@ -30,6 +30,12 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Abrir todas as telas e procurar erros
         run: node tests/smoke.js Marketing_GLP.html
+      - name: Conferir se o app da Expedição está atualizado
+        run: |
+          python3 tools/gerar_expedicao.py
+          git diff --exit-code expedicao/index.html || { echo "::error::Rode python3 tools/gerar_expedicao.py e faça commit de expedicao/index.html"; exit 1; }
+      - name: Testar o app da Expedição
+        run: node tests/smoke_expedicao.js expedicao/index.html
 
   publicar:
     name: Publicar no GitHub Pages
@@ -46,8 +52,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: Montar o site
         run: |
-          mkdir _site
+          mkdir -p _site/expedicao
           cp Marketing_GLP.html _site/index.html
+          cp expedicao/index.html expedicao/manifest.webmanifest expedicao/sw.js expedicao/icone-*.png _site/expedicao/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

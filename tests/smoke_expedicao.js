@@ -1,0 +1,45 @@
+// Teste do app da Expedição: abre, importa uma planilha fictícia, conta, registra perdido e confere que não há erro de JavaScript.
+// Uso: node tests/smoke_expedicao.js [expedicao/index.html]   (LIBS_DIR=pasta opcional para servir o xlsx sem internet)
+const { chromium } = require('playwright');
+const path = require('path');
+const fs = require('fs');
+const os = require('os');
+
+const arquivo = path.resolve(process.argv[2] || 'expedicao/index.html');
+(async () => {
+  const browser = await chromium.launch();
+  const ctx = await browser.newContext({ viewport: { width: 400, height: 860 } });
+  if (process.env.LIBS_DIR) {
+    const xl = process.env.LIBS_DIR + '/xlsx-0.18.5/package/dist/xlsx.full.min.js';
+    await ctx.route(/^https?:/, (r) => r.request().url().endsWith('xlsx.full.min.js')
+      ? r.fulfill({ path: xl, contentType: 'application/javascript' }) : r.fulfill({ status: 200, body: '' }));
+  }
+  const page = await ctx.newPage();
+  const erros = [];
+  page.on('pageerror', (e) => erros.push(e.message));
+  page.on('dialog', (d) => d.accept());
+  await page.goto('file://' + arquivo);
+  await page.waitForFunction(() => window.XLSX, null, { timeout: 30000 });
+
+  // planilha fictícia no formato do Relatório de Posições Ocupadas
+  const csv = 'Codigo do produto,Descrição,Lote,Posição de baixa,Quantidade,Alocado\n' +
+    '10001,PRODUTO TESTE A,L1,A01,120,A0101\n10002,PRODUTO TESTE B,L2,A02,80,A0102\n10003,PRODUTO TESTE C,L3,A03,5,A0201\n';
+  const tmp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'exp-')), 'teste.csv');
+  fs.writeFileSync(tmp, csv);
+  await page.setInputFiles('#xfile', tmp);
+  await page.waitForSelector('#xok');
+  if ((await page.innerText('.card1 .end')).trim() !== 'A0101') erros.push('primeiro endereço errado');
+  await page.click('#xok');
+  await page.waitForTimeout(900);
+  await page.click('#xno'); await page.fill('#xq', '3'); await page.click('#xdv');
+  await page.waitForTimeout(1300);
+  await page.click('.tabs button[data-t="x"]');
+  await page.fill('#pa', 'A9999'); await page.click('#padd');
+  const abas = (await page.innerText('.tabs')).replace(/\s+/g, ' ');
+  console.log(abas);
+  if (!/Contados \(2\)/.test(abas) || !/Perdidos \(1\)/.test(abas)) erros.push('contagens não registradas: ' + abas);
+  if (await page.$('#gm_mk')) erros.push('o modo Marketing não deveria aparecer');
+  await browser.close();
+  if (erros.length) { console.error('Erros:\n' + erros.join('\n')); process.exit(1); }
+  console.log('App da Expedição ok.');
+})().catch((e) => { console.error(e); process.exit(1); });
