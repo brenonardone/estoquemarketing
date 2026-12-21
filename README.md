@@ -61,9 +61,14 @@ python3 build_app.py controle.xlsx app_tpl.html saida_artifact.html saida_local.
 
 Abra o `saida_local.html` no navegador.
 
-### Carregar planilha
+### Uploads e export
 
-A versão publicada não traz dados. Em **Carregar planilha**, escolha o *relatório de endereços* (`enderecos_AAAAMMDD.xlsx`, com Endereço, Código, Descrição e Quantidade). O Mapa 3D, o Dashboard, o Estoque, os Endereços, o Inventário cego e a Contagem guiada passam a usar esses dados. A planilha fica guardada só no aparelho. Num relatório mais novo, o item que continua no mesmo endereço mantém a data de entrada. Categoria e marca são deduzidas pela descrição.
+A versão publicada não traz dados. Na aba **Uploads e export**:
+- **Relatório de endereços** (`enderecos_AAAAMMDD.xlsx`, com Endereço, Código, Descrição e Quantidade): alimenta o Mapa 3D, o Dashboard, o Estoque, os Endereços, a Telemetria, o Inventário cego e a Contagem guiada. Num relatório mais novo, o item que continua no mesmo endereço mantém a data de entrada. Categoria e marca são deduzidas pela descrição.
+- **Medidas dos itens** (Código, Peso em g, Altura, Largura e Comprimento em cm): alimentam a Ficha técnica e o capítulo Medidas da telemetria.
+- **Exportar**: um Excel com saldo por item, posição por endereço, endereços e movimentações.
+
+As planilhas ficam guardadas só no aparelho.
 
 ### Versão sem dados
 
