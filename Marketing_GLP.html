@@ -490,6 +490,7 @@ tr.pxflag td{background:rgba(230,0,0,.06)}
       <a href="#telemetria" data-v="telemetria">Telemetria</a>
       <a href="#inventario-cego" data-v="inventario-cego">Inventário cego</a>
       <a href="#contagem-guiada" data-v="contagem-guiada">Contagem guiada</a>
+      <a href="#carregar" data-v="carregar">Carregar planilha</a>
 <u id="nmov" hidden></u>
     </div>
     <div class="side-foot" id="sfoot"></div>
@@ -586,6 +587,48 @@ var wms=function(c){var f=/^CF(\d\d)$/.exec(c);if(f)return 'A.MK.CF.0'+f[1];var 
 var lab=function(c){return SPEC[c]||wms(c)};
 var TIPO={E:'Entrada',S:'Saída',T:'Transferência',A:'Ajuste'};
 var MOT=['Evento','Ação de trade','Envio para loja ou representante','Uso interno','Kit / campanha','Avaria ou descarte','Outro'];
+
+// ---------- Base carregada de planilha (relatório de endereços), guardada só neste aparelho
+var BIK='estoqueMkt.baseImport.v1',DORIG=D.items,BI=(function(){try{var o=JSON.parse(localStorage.getItem(BIK)||'null');return o&&o.v===1&&o.items&&o.items.length?o:null}catch(e){return null}})();
+function biU(d){return String(d||'').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
+function biCat(d){var u=biU(d),T=[[/\b(CAMISETA|CAMISA|T-SHIRT|TOP|POLO|REGATA|MOLETOM|CROPPED|SHORTS?|CALCA|LEGGING|BERMUDA|HOODIE|JAQUETA|BONE|MEIA|VISEIRA|BLUSA|CORTA[ -]VENTO|MACACAO|SAIA|AGASALHO|CASACO|COLETE|UNIFORME)\b/,'VESTUÁRIO'],[/\bDISPLAY/,'DISPLAY'],[/\bCOQUETELEIRA/,'COQUETELEIRA'],[/\bCOPOS?\b/,'COPOS'],[/\bMALAS?\b/,'MALA'],[/\bSACOLA/,'SACOLA'],[/\b(BOLSA|ECOBAG|MOCHILA)/,'BOLSA'],[/\bCARTAZ/,'CARTAZ'],[/\bADESIVO/,'ADESIVO'],[/\bSQUEEZE/,'SQUEEZE'],[/\bCOOLER/,'COOLER'],[/\bBALCAO/,'BALCÃO'],[/\bETIQUETA/,'ETIQUETA'],[/\bEPI\b/,'EPI'],[/\bEQUIPAMENTO/,'EQUIPAMENTO']];
+  for(var i=0;i<T.length;i++)if(T[i][0].test(u))return T[i][1];return 'MATERIAL DE TRABALHO/DIVERSOS'}
+function biMarca(d){var u=biU(d);if(/NUTRIFY/.test(u))return 'NUTRIFY';if(/DARKNESS|\bDK\b/.test(u))return 'DARKNESS';if(/INTEGRAL|\bIM\b/.test(u))return 'INTEGRALMÉDICA';if(/\bBRG\b/.test(u))return 'BRG';return 'SEM MARCA'}
+if(BI)(function(){var ci={},mi={};D.cats.forEach(function(x,i){ci[x]=i});D.marcas.forEach(function(x,i){mi[x]=i});
+  function ix(L,M,v){if(!v)return -1;if(M[v]==null){M[v]=L.length;L.push(v)}return M[v]}
+  D.items=BI.items.map(function(x){return [x.c,x.d,ix(D.cats,ci,x.g),ix(D.marcas,mi,x.m),x.q,x.e,x.a,/^MR/i.test(x.c)?'MR':'MK',0,[]]});
+  D.fonte=BI.fonte;D.ent=BI.ent;D.base=BI.base})();
+function biImport(file){if(!window.XLSX){toast('Excel indisponível: o app precisa de internet para ler planilhas.',1);return}
+  var rd=new FileReader();rd.onload=function(){try{var wb=XLSX.read(new Uint8Array(rd.result),{type:'array'}),ws=wb.Sheets[wb.SheetNames[0]],
+    T=XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:''}),R=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''}),hi=-1,c=null;
+    for(var i=0;i<Math.min(15,T.length);i++){var k=xCols(T[i]);if(k.a!=null&&k.c!=null&&k.q!=null){hi=i;c=k;break}}
+    if(hi<0){toast('Não achei as colunas Endereço, Código e Quantidade na primeira aba.',1);return}
+    var fm=String(file.name).match(/(20\d\d)[-_.]?(\d\d)[-_.]?(\d\d)/),hoje=fm?fm[1]+'-'+fm[2]+'-'+fm[3]:new Date().toISOString().slice(0,10);
+    var ant={};(BI?BI.items.map(function(x){return [x.c,x.a,x.e]}):DORIG.map(function(a){return [a[0],a[6],a[5]]})).forEach(function(x){var k=x[0]+'|'+x[1];if(x[2]&&(!ant[k]||x[2]<ant[k]))ant[k]=x[2]});
+    var g=function(row,k){return c[k]==null?'':String(row[c[k]]==null?'':row[c[k]]).trim()},it=[],sem=0,mant=0;
+    for(var j=hi+1;j<T.length;j++){var a=g(T[j],'a').toUpperCase().replace(/\s+/g,''),cd=g(T[j],'c').toUpperCase(),d=g(T[j],'d');if(!a&&!cd)continue;var q=xNum(R[j][c.q]);if(!a||!cd||q==null||q<=0){sem++;continue}
+      var p=P[cd],e=ant[cd+'|'+a];if(e)mant++;
+      it.push({c:cd,d:d||(p&&p.d)||'',g:(p&&p.g)||biCat(d),m:(p&&p.m)||biMarca(d),q:q,e:e||hoje,a:a})}
+    if(!it.length){toast('A planilha não tem linhas com endereço, código e quantidade.',1);return}
+    var ds=it.map(function(x){return x.e}).sort(),s=JSON.stringify(it),h=5381;for(var z=0;z<s.length;z++)h=((h*33)^s.charCodeAt(z))>>>0;
+    var o={v:1,fonte:file.name,imp:new Date().toISOString(),ent:[ds[0],ds[ds.length-1]],base:'imp-'+h.toString(16),items:it};
+    try{localStorage.setItem(BIK,JSON.stringify(o))}catch(e){toast('Este navegador não deixou salvar a planilha.',1);return}
+    try{sessionStorage.setItem(BIK+'.msg',fmt(it.length)+' linhas carregadas de '+file.name+(BI||DORIG.length?' · '+fmt(mant)+' mantiveram a data de entrada':'')+(sem?' · '+fmt(sem)+' linhas sem endereço, código ou quantidade ignoradas':''))}catch(e){}
+    location.hash='dashboard';location.reload()}catch(err){toast('Não consegui ler esse arquivo: '+err.message,1)}};
+  rd.readAsArrayBuffer(file)}
+function vCarregar(m){var nc={};D.items.forEach(function(a){nc[a[0]]=1});
+  m.innerHTML='<div class="wrap"><div class="dtop"><div><h1>Carregar planilha</h1><p>Use o <b>relatório de endereços</b> (enderecos_AAAAMMDD.xlsx), com as colunas Endereço, Código, Descrição e Quantidade.</p></div></div>'+
+  '<div class="card" style="margin-bottom:12px"><h2>Planilha atual</h2>'+(BI?'<p><b>'+esc(BI.fonte)+'</b>, carregada em '+new Date(BI.imp).toLocaleString('pt-BR')+' · '+fmt(BI.items.length)+' linhas · '+fmt(Object.keys(nc).length)+' códigos.</p>':D.items.length?'<p>Base embutida no app: <b>'+esc(D.fonte||'planilha oficial')+'</b> · '+fmt(D.items.length)+' linhas.</p>':'<p>Nenhuma planilha carregada. As abas ficam vazias até você carregar o relatório.</p>')+
+  '<div class="btns" style="justify-content:flex-start"><label class="ximp"><input type="file" id="bifile" accept=".xlsx,.xls,.csv" hidden><span class="btnlike pri">'+(BI?'Carregar relatório mais novo':'Escolher planilha')+'</span></label>'+(BI?'<button class="dan sm" id="birm">Remover planilha</button>':'')+'</div></div>'+
+  '<div class="card"><h2>Como funciona</h2><ul class="note" style="margin:0;padding-left:18px;line-height:1.6">'+
+  '<li>A planilha é lida e guardada <b>só neste aparelho</b>, neste navegador. Ela não vai para nenhum servidor.</li>'+
+  '<li>Com ela funcionam o Mapa 3D, o Dashboard, o Estoque, os Endereços, o Inventário cego e a Contagem guiada.</li>'+
+  '<li>Ao carregar um relatório mais novo, o item que continua no mesmo endereço mantém a data de entrada. Os itens novos entram com a data do relatório (tirada do nome do arquivo) ou a de hoje. Assim a idade do estoque passa a fazer sentido com o tempo.</li>'+
+  '<li>O relatório não traz categoria nem marca. O app deduz pela descrição (camiseta = vestuário, “Nutrify” = NUTRIFY…). O que não der para deduzir aparece como “Sem marca”.</li>'+
+  '<li>Lançamentos feitos no app (entradas, saídas, transferências) recomeçam a cada planilha nova. A versão anterior fica guardada no aparelho.</li>'+
+  '<li>Medidas, Planilha x Protheus e Telemetria não vêm desse relatório e continuam como estão.</li></ul></div></div>';
+  $('bifile').onchange=function(){if(this.files&&this.files[0])biImport(this.files[0])};
+  if($('birm'))$('birm').onclick=function(){if(!confirm('Remover a planilha carregada neste aparelho? As abas voltam a ficar vazias.'))return;try{localStorage.removeItem(BIK)}catch(e){}location.hash='carregar';location.reload()}}
 
 // ---------- cadastro (Catálogo + o que veio da planilha + itens novos)
 var P={};
@@ -747,12 +790,12 @@ $('drawer').addEventListener('click',function(e){var b=e.target.closest('[data-a
 var VIEWS={dashboard:vDash,estoque:vEstoque,enderecos:vEnderecos,ficha:vFicha,protheus:vProtheus,telemetria:vTele,'inventario-cego':vCego,'mapa-3d':v3D};
 var cur='mapa-3d';
 function go(v){if(location.hash==='#'+v)render();else location.hash=v}
-function render(){var h=(location.hash||'').slice(1);cur=VIEWS[h]?h:'mapa-3d';
+function render(){var h=(location.hash||'').slice(1);cur=VIEWS[h]?h:(D.items.length?'mapa-3d':'carregar');
   document.querySelectorAll('#nav a').forEach(function(a){a.classList.toggle('on',a.dataset.v===cur)});
   var m=$('view');m.className=(cur==='mapa-3d'||cur==='telemetria')?'full':'';if(T3)T3.on=false;VIEWS[cur](m);
   if(DR&&!$('drawer').hidden){DR[0]==='a'?openAddr(DR[1]):openItem(DR[1])}}
 addEventListener('hashchange',function(){render();$('view').scrollTop=0});
-var banner=function(){return SAVE_OK?'':'<div class="banner">Este navegador não deixou salvar os dados (janela anônima ou armazenamento bloqueado). O protótipo funciona, mas os lançamentos somem ao fechar a página.</div>'};
+var banner=function(){return (SAVE_OK?'':'<div class="banner">Este navegador não deixou salvar os dados (janela anônima ou armazenamento bloqueado). O protótipo funciona, mas os lançamentos somem ao fechar a página.</div>')+(D.items.length||cur==='contagem-guiada'?'':'<div class="banner">Nenhuma planilha carregada. <a href="#carregar">Carregar o relatório de endereços</a> para ver o estoque.</div>')};
 
 // ---------- Dashboard (painel executivo: filtros, KPIs, alertas clicáveis, mapa de calor, gráficos)
 var DS={r:'',m:'',g:'',q:''};
@@ -1690,7 +1733,8 @@ function mXlsx(){if(!window.XLSX){toast('Excel indisponível',1);return}
   var pr=[['Endereço','Código','Descrição','Lote','Quantidade','Observação','Conferente','Data/hora']].concat(MS.perd.map(function(x){return [x.a,x.c,x.d,x.l,x.q,x.o,x.by,new Date(x.t).toLocaleString('pt-BR')]}));
   var wp=XLSX.utils.aoa_to_sheet(pr);wp['!cols']=[10,12,46,14,11,30,16,18].map(function(w){return {wch:w}});XLSX.utils.book_append_sheet(wb,wp,'Perdidos');
   gBaixar('inventario_marketing_'+gData()+'.xlsx',wb)}
-VIEWS['contagem-guiada']=vGuiada;
+VIEWS['contagem-guiada']=vGuiada;VIEWS.carregar=vCarregar;
+(function(){try{var t=sessionStorage.getItem(BIK+'.msg');if(t){sessionStorage.removeItem(BIK+'.msg');setTimeout(function(){toast(t)},300)}}catch(e){}})();
 
 fillLists();render();
 })();
