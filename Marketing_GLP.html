@@ -623,6 +623,26 @@ function vCarregar(m){var nc={};D.items.forEach(function(a){nc[a[0]]=1});
   $('bifile').onchange=function(){if(this.files&&this.files[0])biImport(this.files[0])};
   if($('birm'))$('birm').onclick=function(){if(!confirm('Remover a planilha deste aparelho?'))return;try{localStorage.removeItem(BIK)}catch(e){}location.hash='carregar';location.reload()}}
 
+// ---------- Medidas carregadas de planilha (medidas_itens_marketing_*.xlsx), guardadas só neste aparelho
+var MDK='estoqueMkt.medidas.v1',MDI=(function(){try{var o=JSON.parse(localStorage.getItem(MDK)||'null');return o&&o.v===1&&o.med?o:null}catch(e){return null}})();
+if(MDI){if(!D.med)D.med={};Object.keys(MDI.med).forEach(function(c){D.med[c]=MDI.med[c]})}
+function mdBtn(){return '<label class="ximp mdimp" title="'+(MDI?esc(MDI.fonte)+' · '+fmt(Object.keys(MDI.med).length)+' códigos':'Planilha de medidas: Código, Peso (g), Altura, Largura e Comprimento (cm)')+'"><input type="file" id="mdfile" accept=".xlsx,.xls,.csv" hidden><span class="btnlike sec" style="min-height:38px;font-size:12.5px;padding:0 16px">'+(MDI?'Atualizar medidas':'Carregar medidas')+'</span></label>'}
+function mdBind(){var f=$('mdfile');if(f)f.onchange=function(){if(this.files&&this.files[0])mdImport(this.files[0])}}
+function mdImport(file){if(!window.XLSX){toast('Excel indisponível: o app precisa de internet para ler planilhas.',1);return}
+  var rd=new FileReader();rd.onload=function(){try{var wb=XLSX.read(new Uint8Array(rd.result),{type:'array'}),ws=wb.Sheets[wb.SheetNames[0]],
+    R=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''}),hi=-1,c={};
+    for(var i=0;i<Math.min(15,R.length);i++){var k={};R[i].forEach(function(h,j){var n=xNorm(h);if(k.c==null&&/^COD/.test(n))k.c=j;else if(k.p==null&&/^PESO/.test(n)){k.p=j;k.kg=/KG/.test(n)}else if(k.a==null&&/^ALT/.test(n))k.a=j;else if(k.l==null&&/^LARG/.test(n))k.l=j;else if(k.m==null&&/^COMP/.test(n))k.m=j});
+      if(k.c!=null&&(k.p!=null||k.a!=null)){hi=i;c=k;break}}
+    if(hi<0){toast('Não achei as colunas Código e Peso/Altura na primeira aba.',1);return}
+    var med={},n=0,num=function(r,j){return j==null?null:xNum(r[j])};
+    for(var j=hi+1;j<R.length;j++){var cd=String(R[j][c.c]==null?'':R[j][c.c]).trim().toUpperCase();if(!cd)continue;var p=num(R[j],c.p);if(p!=null&&c.kg)p=p*1000;
+      var v=[p,num(R[j],c.a),num(R[j],c.l),num(R[j],c.m)];if(v.every(function(x){return x==null}))continue;med[cd]=v;n++}
+    if(!n){toast('A planilha não tem linhas com código e medidas.',1);return}
+    try{localStorage.setItem(MDK,JSON.stringify({v:1,fonte:file.name,imp:new Date().toISOString(),med:med}))}catch(e){toast('Este navegador não deixou salvar as medidas.',1);return}
+    try{sessionStorage.setItem(BIK+'.msg',fmt(n)+' medidas carregadas de '+file.name)}catch(e){}
+    location.reload()}catch(err){toast('Não consegui ler esse arquivo: '+err.message,1)}};
+  rd.readAsArrayBuffer(file)}
+
 // ---------- cadastro (Catálogo + o que veio da planilha + itens novos)
 var P={};
 D.cat.forEach(function(r){P[r[0]]={d:r[1],g:r[2]>=0?D.cats[r[2]]:'',m:r[3]>=0?D.marcas[r[3]]:''}});
@@ -907,14 +927,14 @@ function vFicha(m){var all=Object.keys(P).filter(function(c){return sum(byC[c]||
   if(!FT.sel||ls.indexOf(FT.sel)<0)FT.sel=ls[0]||'';
   var mks=Object.keys(all.reduce(function(s,c){if(P[c].m)s[P[c].m]=1;return s},{})).sort(),gks=Object.keys(all.reduce(function(s,c){if(P[c].g)s[P[c].g]=1;return s},{})).sort();
   var opt=function(v,t,cur){return '<option value="'+esc(v)+'"'+(v===cur?' selected':'')+'>'+esc(t)+'</option>'};
-  var h='<div class="wrap dsh"><div class="dtop"><div><h1>Ficha técnica</h1><p>Medidas e peso do produto (sem embalagem), da planilha de medidas do Breno, com desenho do produto em escala. Clique num item da lista para ver a ficha.</p></div></div>';
+  var h='<div class="wrap dsh"><div class="dtop"><div><h1>Ficha técnica</h1><p>Medidas e peso do produto (sem embalagem), com desenho do produto em escala. Clique num item da lista para ver a ficha.</p></div><div class="fo" style="margin:0;width:auto;max-width:220px"><div class="btns">'+mdBtn()+'</div></div></div>';
   h+='<div class="dks">'+[['tag','Itens na ficha',fmt(all.length),'com medida e saldo'],['box','Com volume',fmt(all.filter(function(c){var md=ftMed(c);return !(md.c!=null&&md.c<=.5)}).length),'altura, largura e comprimento','ok'],['stack','Planos',fmt(all.filter(function(c){var md=ftMed(c);return md&&md.c!=null&&md.c<=.5}).length),'espessura até 0,5 cm']].map(function(x){return '<div class="dk '+(x[4]||'')+'"><i>'+ico(x[0])+'</i><div><span>'+x[1]+'</span><b>'+x[2]+'</b><em>'+x[3]+'</em></div></div>'}).join('')+'</div>';
   h+='<div class="dflt"><input id="ft_q" placeholder="Código ou descrição" value="'+esc(FT.q)+'" autocomplete="off"><select id="ft_m">'+opt('','Todas as marcas',FT.m)+mks.map(function(k){return opt(k,k,FT.m)}).join('')+'</select><select id="ft_g">'+opt('','Todas as categorias',FT.g)+gks.map(function(k){return opt(k,k,FT.g)}).join('')+'</select>'+
     '<select id="ft_s">'+opt('','Todos os itens',FT.s)+opt('v','Só com volume',FT.s)+opt('p','Só itens planos',FT.s)+'</select><label class="ftchk"><input type="checkbox" id="ft_sal"'+(FT.sal?' checked':'')+'> só com saldo</label></div>';
   h+='<div class="ftwrap"><div class="ftlist card"><h2>'+fmt(ls.length)+(ls.length===1?' item':' itens')+' <span class="sp">A × L × C em cm</span></h2><div class="ftrows">'+ls.slice(0,FT.n).map(function(c){var p=P[c],md=ftMed(c);
       return '<button class="ftr'+(c===FT.sel?' on':'')+'" data-c="'+esc(c)+'">'+(md?ftDesenho(md,c,0):'<span class="ftno">sem<br>medida</span>')+'<span class="ftt"><b>'+esc(c)+'</b><span class="ell">'+esc(p.d||'')+'</span><em>'+(md?nb(md.a)+' × '+nb(md.l)+' × '+nb(md.c)+' cm · '+ftPeso(md.p):'Sem medida cadastrada')+'</em></span><u>'+fmt(sum(byC[c]||[]))+'<small>un</small></u></button>'}).join('')+
     (ls.length>FT.n?'<button class="ghost" id="ft_more" style="margin-top:8px">Mostrar mais '+Math.min(120,ls.length-FT.n)+'</button>':'')+(ls.length?'':'<div class="empty">Nenhum item com esse filtro.</div>')+'</div></div><div class="ftcard card" id="ft_card"></div></div></div>';
-  m.innerHTML=h;ftCard();
+  m.innerHTML=h;ftCard();mdBind();
   var re=function(){var y=$('view').scrollTop;vFicha(m);$('view').scrollTop=y};
   var tq;$('ft_q').oninput=function(){var v=this.value;clearTimeout(tq);tq=setTimeout(function(){FT.q=v;FT.n=120;re();var i=$('ft_q');i.focus();i.setSelectionRange(v.length,v.length)},300)};
   $('ft_m').onchange=function(){FT.m=this.value;FT.n=120;re()};$('ft_g').onchange=function(){FT.g=this.value;FT.n=120;re()};$('ft_s').onchange=function(){FT.s=this.value;FT.n=120;re()};$('ft_sal').onchange=function(){FT.sal=this.checked?1:0;FT.n=120;re()};
