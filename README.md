@@ -20,9 +20,9 @@ App web de página única para controlar o estoque de materiais de marketing de 
 
 ### Contagem guiada
 
-- **Marketing:** importa o *relatório de endereços* do estoque de marketing (colunas Endereço, WMS, Código, Descrição e Quantidade) e mostra um endereço e um produto por vez, em ordem aleatória. O conferente digita a quantidade sem ver o saldo. Se bater, fica verde e já aparece o próximo. Se não bater, ele faz a 2ª contagem. Quando o app é gerado com a base embutida e nenhuma lista foi importada, usa o mesmo registro do Inventário cego.
+- **Marketing:** importa o *relatório de endereços* do estoque de marketing (colunas Endereço, WMS, Código, Descrição e Quantidade). O conferente escolhe a rua (A, B, C, CF, W…) e conta endereço por endereço, em sequência, sem ver o saldo. Se bater, fica verde e já aparece o próximo. Se não bater, ele faz a 2ª contagem. Tem **Anterior**, **Pular**, **Contados**, **Perdidos**, **Atualizar planilha** e Excel. Quando o app é gerado com a base embutida, dá para começar com **Usar a base do app**, sem importar nada.
 - **Expedição (P.A.):** importa o *Relatório de Posições Ocupadas* do WMS (ou qualquer planilha com Endereço/Alocado, Código e Quantidade) e segue a rua em sequência, separada em lado ímpar e lado par. Cada endereço mostra produto, lote, posição de baixa e quantidade. O conferente marca **Bate** ou **Divergência** e digita o que encontrou. A lista e as contagens ficam salvas só no aparelho, e o resultado sai em Excel. Com **Atualizar planilha**, um relatório mais novo substitui a lista sem perder o que já foi contado: as contagens continuam quando endereço, código, lote e quantidade são os mesmos; itens novos entram como pendentes. **Nova lista (zera)** começa do zero.
-- **Perdidos (Expedição):** registra posições que têm palete mas não constam na planilha importada (endereço, código, lote, quantidade e observação). Saem numa aba própria do Excel.
+- **Perdidos (Expedição e Marketing):** registra posições que têm material mas não constam na planilha importada (endereço, código, lote, quantidade e observação). Saem numa aba própria do Excel.
 
 ### App só da Expedição
 

@@ -201,7 +201,7 @@ function vExp(m){var h='<div class="wrap">'+banner()+'<div class="fo">'+gModo();
   h+=(ruas.length>1?'<div class="top"><label class="pg">Rua <select id="xrua">'+ruas.map(function(r){return '<option'+(r===rua?' selected':'')+'>'+esc(r)+'</option>'}).join('')+'</select></label></div>':'')+
    '<div class="tabs"><button data-t="I" aria-pressed="'+(tab==='I')+'">Ímpar ('+ci.d+'/'+ci.t+')</button><button data-t="P" aria-pressed="'+(tab==='P')+'">Par ('+cp.d+'/'+cp.t+')</button><button data-t="l" aria-pressed="'+(tab==='l')+'">Contados ('+fmt(ct.d)+')</button><button data-t="x" aria-pressed="'+(tab==='x')+'">Perdidos ('+fmt((XS.perd||[]).length)+')</button></div>';
   if(tab==='l'){xLista(m,h,ct);return}
-  if(tab==='x'){xPerd(m,h);return}
+  if(tab==='x'){gPerd(m,h,XK);return}
   var ld=tab,a=xLado(rua,ld),c=ld==='I'?ci:cp,idx=xCur(rua,ld),pc=c.t?c.d/c.t*100:0;
   h+='<div class="top"><input id="xu" placeholder="Nome do conferente" aria-label="Nome do conferente" value="'+esc(XS.user||'')+'"><span class="pg">Rua '+esc(rua)+' · '+fmt(c.d)+' / '+fmt(c.t)+' contados</span></div><div class="bar"><i style="width:'+pc+'%"></i></div>';
   if(idx<0){var o=ld==='I'?'P':'I',po=(o==='I'?ci:cp).p;
@@ -253,32 +253,33 @@ function xXlsx(){if(!window.XLSX){toast('Excel indisponível',1);return}
   var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Expedição');
   var pr=[['Endereço','Código','Descrição','Lote','Quantidade','Observação','Conferente','Data/hora']].concat((XS.perd||[]).map(function(x){return [x.a,x.c,x.d,x.l,x.q,x.o,x.by,new Date(x.t).toLocaleString('pt-BR')]}));
   var wp=XLSX.utils.aoa_to_sheet(pr);wp['!cols']=[10,12,46,14,11,30,16,18].map(function(w){return {wch:w}});XLSX.utils.book_append_sheet(wb,wp,'Perdidos');gBaixar('inventario_expedicao_'+gData()+'.xlsx',wb)}
-// ---- Perdidos: posições com palete que não constam na planilha importada
-function xDescCod(c){c=up(c);for(var i=0;i<XS.itens.length;i++)if(up(XS.itens[i].c)===c)return XS.itens[i].d;return ''}
-function xPerd(m,h){var P=(XS.perd||[]).slice().sort(function(a,b){return a.t<b.t?1:-1}),cods={};XS.itens.forEach(function(x){if(!cods[x.c])cods[x.c]=x.d});
+var XK={S:function(){return XS},save:function(){return xSave()},rod:function(){return xRodape()},bind:function(m){xBindTabs(m)},xl:function(){xXlsx()},oq:'palete',ex:'Ex.: A3004',obs:'Ex.: palete sem etiqueta, avariado'};
+// ---- Perdidos: posições com material que não consta na planilha importada (K = loja da Expedição ou do Marketing)
+function gDescCod(S,c){c=up(c);for(var i=0;i<S.itens.length;i++)if(up(S.itens[i].c)===c)return S.itens[i].d;return ''}
+function gPerd(m,h,K){var XS=K.S();var P=(XS.perd||[]).slice().sort(function(a,b){return a.t<b.t?1:-1}),cods={};XS.itens.forEach(function(x){if(!cods[x.c])cods[x.c]=x.d});
   m.innerHTML=h.replace('<div class="fo">','<div class="fo" style="max-width:900px">')+
-  '<div class="card1 pf"><div><small class="l">Registrar perdido</small><div class="cghi">Endereço com palete que não consta na planilha importada.</div></div>'+
-  '<label>Endereço<input id="pa" autocomplete="off" autocapitalize="characters" placeholder="Ex.: A3004"></label>'+
+  '<div class="card1 pf"><div><small class="l">Registrar perdido</small><div class="cghi">Endereço com '+K.oq+' que não consta na planilha importada.</div></div>'+
+  '<label>Endereço<input id="pa" autocomplete="off" autocapitalize="characters" placeholder="'+K.ex+'"></label>'+
   '<label>Código<input id="pc" list="xcods" autocomplete="off" autocapitalize="characters" placeholder="Opcional, se der para ler a etiqueta"></label><datalist id="xcods">'+Object.keys(cods).map(function(c){return '<option value="'+esc(c)+'">'+esc(cods[c])+'</option>'}).join('')+'</datalist>'+
   '<div id="pdes" class="cghi"></div>'+
   '<div class="dados"><label>Lote<input id="pl" autocomplete="off" placeholder="Opcional"></label><label>Quantidade<input id="pq" inputmode="numeric" pattern="[0-9]*" placeholder="Opcional"></label></div>'+
-  '<label>Observação<input id="po" autocomplete="off" placeholder="Ex.: palete sem etiqueta, avariado"></label>'+
+  '<label>Observação<input id="po" autocomplete="off" placeholder="'+K.obs+'"></label>'+
   '<div class="btns"><button class="pri" id="padd">Registrar perdido</button></div></div>'+
   (P.length?'<div class="top"><span class="pg">'+fmt(P.length)+' perdidos registrados</span><button class="pri" id="xxl">Baixar Excel</button></div><div class="tw"><table><thead><tr><th>Hora</th><th>Endereço</th><th>Código</th><th>Descrição</th><th>Lote</th><th class="num">Qtd</th><th>Observação</th><th>Conferente</th><th></th></tr></thead><tbody>'+
    P.map(function(x){return '<tr><td class="mono">'+new Date(x.t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'</td><td class="mono">'+esc(x.a)+'</td><td class="mono">'+esc(x.c)+'</td><td>'+esc(x.d)+'</td><td class="mono">'+esc(x.l)+'</td><td class="num">'+(x.q==null?'':fmt(x.q))+'</td><td>'+esc(x.o)+'</td><td>'+esc(x.by)+'</td><td><button class="sm" data-pid="'+esc(x.id)+'">Remover</button></td></tr>'}).join('')+'</tbody></table></div>':'<div class="empty">Nenhum perdido registrado.</div>')+
-  xRodape()+'</div></div>';
-  xBindTabs(m);gBindModo(m);if($('xxl'))$('xxl').onclick=xXlsx;
-  $('pc').oninput=function(){var d=xDescCod(this.value);$('pdes').textContent=d?'Produto: '+d:''};
+  K.rod()+'</div></div>';
+  K.bind(m);gBindModo(m);if($('xxl'))$('xxl').onclick=K.xl;
+  $('pc').oninput=function(){var d=gDescCod(XS,this.value);$('pdes').textContent=d?'Produto: '+d:''};
   $('pa').focus();
-  ['pa','pc','pl','pq','po'].forEach(function(k){$(k).onkeydown=function(e){if(e.key==='Enter')xPerdAdd(m)}});
-  $('padd').onclick=function(){xPerdAdd(m)};
-  Array.prototype.forEach.call(m.querySelectorAll('button[data-pid]'),function(b){b.onclick=function(){if(b.dataset.ok){XS.perd=(XS.perd||[]).filter(function(x){return x.id!==b.dataset.pid});xSave();vGuiada(m)}else{b.dataset.ok=1;b.textContent='Confirmar'}}})}
-function xPerdAdd(m){var a=up($('pa').value),c=up($('pc').value),l=$('pl').value.trim(),q=$('pq').value.trim(),o=$('po').value.trim();
+  ['pa','pc','pl','pq','po'].forEach(function(k){$(k).onkeydown=function(e){if(e.key==='Enter')gPerdAdd(m,K)}});
+  $('padd').onclick=function(){gPerdAdd(m,K)};
+  Array.prototype.forEach.call(m.querySelectorAll('button[data-pid]'),function(b){b.onclick=function(){if(b.dataset.ok){XS.perd=(XS.perd||[]).filter(function(x){return x.id!==b.dataset.pid});K.save();vGuiada(m)}else{b.dataset.ok=1;b.textContent='Confirmar'}}})}
+function gPerdAdd(m,K){var XS=K.S();var a=up($('pa').value),c=up($('pc').value),l=$('pl').value.trim(),q=$('pq').value.trim(),o=$('po').value.trim();
   if(!a){toast('Digite o endereço',1);$('pa').focus();return}
   if(q&&!/^\d+$/.test(q)){toast('Quantidade: digite só números',1);$('pq').focus();return}
   var na=XS.itens.filter(function(x){return x.a===a});
-  if(!XS.perd)XS.perd=[];XS.perd.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),a:a,c:c,d:c?xDescCod(c):'',l:l,q:q?+q:null,o:o,by:XS.user||'',t:new Date().toISOString()});
-  xSave();toast(na.length?'Registrado. Atenção: '+a+' já está na planilha com '+na.map(function(x){return x.c}).join(', ')+'.':'Perdido registrado em '+a,!!na.length);vGuiada(m)}
+  if(!XS.perd)XS.perd=[];XS.perd.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),a:a,c:c,d:c?gDescCod(XS,c):'',l:l,q:q?+q:null,o:o,by:XS.user||'',t:new Date().toISOString()});
+  K.save();toast(na.length?'Registrado. Atenção: '+a+' já está na planilha com '+na.map(function(x){return x.c}).join(', ')+'.':'Perdido registrado em '+a,!!na.length);vGuiada(m)}
 
 
 vGuiada($('view'));
