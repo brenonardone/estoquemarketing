@@ -61,6 +61,10 @@ python3 build_app.py controle.xlsx app_tpl.html saida_artifact.html saida_local.
 
 Abra o `saida_local.html` no navegador.
 
+### Carregar planilha
+
+A versão publicada não traz dados. Em **Carregar planilha**, escolha o *relatório de endereços* (`enderecos_AAAAMMDD.xlsx`, com Endereço, Código, Descrição e Quantidade). O Mapa 3D, o Dashboard, o Estoque, os Endereços, o Inventário cego e a Contagem guiada passam a usar esses dados. A planilha fica guardada só no aparelho. Num relatório mais novo, o item que continua no mesmo endereço mantém a data de entrada. Categoria e marca são deduzidas pela descrição.
+
 ### Versão sem dados
 
 O `Marketing_GLP.html` deste repositório é o app já gerado e publicado no GitHub Pages (https://brenonardone.github.io/estoquemarketing/), mas com a base **vazia**: nenhum item, saldo, medida ou capítulo da telemetria. Ele abre no navegador e mostra todas as telas e a estrutura do armazém (ruas, vagas de chão e porta-paletes), só que sem estoque. A senha de "Restaurar planilha original" também ficou de fora, então esse botão não funciona nesta versão.
