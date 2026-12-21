@@ -617,18 +617,11 @@ function biImport(file){if(!window.XLSX){toast('Excel indisponível: o app preci
     location.hash='dashboard';location.reload()}catch(err){toast('Não consegui ler esse arquivo: '+err.message,1)}};
   rd.readAsArrayBuffer(file)}
 function vCarregar(m){var nc={};D.items.forEach(function(a){nc[a[0]]=1});
-  m.innerHTML='<div class="wrap"><div class="dtop"><div><h1>Carregar planilha</h1><p>Use o <b>relatório de endereços</b> (enderecos_AAAAMMDD.xlsx), com as colunas Endereço, Código, Descrição e Quantidade.</p></div></div>'+
-  '<div class="card" style="margin-bottom:12px"><h2>Planilha atual</h2>'+(BI?'<p><b>'+esc(BI.fonte)+'</b>, carregada em '+new Date(BI.imp).toLocaleString('pt-BR')+' · '+fmt(BI.items.length)+' linhas · '+fmt(Object.keys(nc).length)+' códigos.</p>':D.items.length?'<p>Base embutida no app: <b>'+esc(D.fonte||'planilha oficial')+'</b> · '+fmt(D.items.length)+' linhas.</p>':'<p>Nenhuma planilha carregada. As abas ficam vazias até você carregar o relatório.</p>')+
-  '<div class="btns" style="justify-content:flex-start"><label class="ximp"><input type="file" id="bifile" accept=".xlsx,.xls,.csv" hidden><span class="btnlike pri">'+(BI?'Carregar relatório mais novo':'Escolher planilha')+'</span></label>'+(BI?'<button class="dan sm" id="birm">Remover planilha</button>':'')+'</div></div>'+
-  '<div class="card"><h2>Como funciona</h2><ul class="note" style="margin:0;padding-left:18px;line-height:1.6">'+
-  '<li>A planilha é lida e guardada <b>só neste aparelho</b>, neste navegador. Ela não vai para nenhum servidor.</li>'+
-  '<li>Com ela funcionam o Mapa 3D, o Dashboard, o Estoque, os Endereços, o Inventário cego e a Contagem guiada.</li>'+
-  '<li>Ao carregar um relatório mais novo, o item que continua no mesmo endereço mantém a data de entrada. Os itens novos entram com a data do relatório (tirada do nome do arquivo) ou a de hoje. Assim a idade do estoque passa a fazer sentido com o tempo.</li>'+
-  '<li>O relatório não traz categoria nem marca. O app deduz pela descrição (camiseta = vestuário, “Nutrify” = NUTRIFY…). O que não der para deduzir aparece como “Sem marca”.</li>'+
-  '<li>Lançamentos feitos no app (entradas, saídas, transferências) recomeçam a cada planilha nova. A versão anterior fica guardada no aparelho.</li>'+
-  '<li>Medidas, Planilha x Protheus e Telemetria não vêm desse relatório e continuam como estão.</li></ul></div></div>';
+  m.innerHTML='<div class="wrap"><div class="dtop"><div><h1>Planilha</h1><p>'+(BI?esc(BI.fonte)+' · '+new Date(BI.imp).toLocaleDateString('pt-BR')+' · '+fmt(Object.keys(nc).length)+' códigos':D.items.length?esc(D.fonte||'Base embutida')+' · '+fmt(Object.keys(nc).length)+' códigos':'Nenhuma planilha carregada')+'</p></div></div>'+
+  '<div class="fo" style="margin:0;max-width:320px"><div class="btns"><label class="ximp"><input type="file" id="bifile" accept=".xlsx,.xls,.csv" hidden><span class="btnlike sec" style="min-height:44px">'+(BI?'Atualizar planilha':'Carregar planilha')+'</span></label></div>'+
+  (BI?'<button class="ghost sm" id="birm" style="align-self:flex-start;border:0;background:none;color:var(--muted);text-decoration:underline;padding:0">Remover</button>':'')+'</div></div>';
   $('bifile').onchange=function(){if(this.files&&this.files[0])biImport(this.files[0])};
-  if($('birm'))$('birm').onclick=function(){if(!confirm('Remover a planilha carregada neste aparelho? As abas voltam a ficar vazias.'))return;try{localStorage.removeItem(BIK)}catch(e){}location.hash='carregar';location.reload()}}
+  if($('birm'))$('birm').onclick=function(){if(!confirm('Remover a planilha deste aparelho?'))return;try{localStorage.removeItem(BIK)}catch(e){}location.hash='carregar';location.reload()}}
 
 // ---------- cadastro (Catálogo + o que veio da planilha + itens novos)
 var P={};
@@ -795,7 +788,7 @@ function render(){var h=(location.hash||'').slice(1);cur=VIEWS[h]?h:(D.items.len
   var m=$('view');m.className=(cur==='mapa-3d'||cur==='telemetria')?'full':'';if(T3)T3.on=false;VIEWS[cur](m);
   if(DR&&!$('drawer').hidden){DR[0]==='a'?openAddr(DR[1]):openItem(DR[1])}}
 addEventListener('hashchange',function(){render();$('view').scrollTop=0});
-var banner=function(){return (SAVE_OK?'':'<div class="banner">Este navegador não deixou salvar os dados (janela anônima ou armazenamento bloqueado). O protótipo funciona, mas os lançamentos somem ao fechar a página.</div>')+(D.items.length||cur==='contagem-guiada'?'':'<div class="banner">Nenhuma planilha carregada. <a href="#carregar">Carregar o relatório de endereços</a> para ver o estoque.</div>')};
+var banner=function(){return (SAVE_OK?'':'<div class="banner">Este navegador não deixou salvar os dados (janela anônima ou armazenamento bloqueado). O protótipo funciona, mas os lançamentos somem ao fechar a página.</div>')+(D.items.length||cur==='contagem-guiada'?'':'<div class="banner">Nenhuma planilha carregada. <a href="#carregar">Carregar</a></div>')};
 
 // ---------- Dashboard (painel executivo: filtros, KPIs, alertas clicáveis, mapa de calor, gráficos)
 var DS={r:'',m:'',g:'',q:''};
