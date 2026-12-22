@@ -30,10 +30,11 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Abrir todas as telas e procurar erros
         run: node tests/smoke.js Marketing_GLP.html
-      - name: Conferir se o app da Expedição está atualizado
+      - name: Conferir se os arquivos gerados estão atualizados
         run: |
+          python3 tools/gerar_tesseract.py
           python3 tools/gerar_expedicao.py
-          git diff --exit-code expedicao/index.html || { echo "::error::Rode python3 tools/gerar_expedicao.py e faça commit de expedicao/index.html"; exit 1; }
+          git diff --exit-code expedicao/index.html Marketing_GLP.html || { echo "::error::Rode python3 tools/gerar_tesseract.py e python3 tools/gerar_expedicao.py e faça commit"; exit 1; }
       - name: Testar o app da Expedição
         run: node tests/smoke_expedicao.js expedicao/index.html
 

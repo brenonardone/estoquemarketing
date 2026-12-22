@@ -14,6 +14,7 @@ App web de página única para controlar o estoque de materiais de marketing de 
 | **Endereços** | Visão por posição: o que está em cada endereço e o que está vazio. |
 | **Ficha técnica** | Peso e dimensões do produto, com desenho isométrico cotado. |
 | **Planilha x Protheus** | Compara o saldo da planilha de controle com o do ERP e aponta divergências. |
+| **Tesseract** | Armazenagem do WMS em 3D: corredores, níveis e paletes, com produto, lote, validade, FEFO e a foto do catálogo. |
 | **Telemetria** | Apresentação animada em capítulos: produtos, posições, itens fora da área, Protheus, medidas e 3D. |
 | **Inventário cego** | O conferente digita a quantidade sem ver o saldo. A linha fica verde se bater e vermelha se não bater, e aí ele faz a 2ª contagem. O resultado sai em Excel. |
 | **Contagem guiada** | Mostra um item por vez, em tela cheia, pensada para o celular. Tem dois modos, descritos abaixo. |
@@ -66,6 +67,7 @@ Abra o `saida_local.html` no navegador.
 A versão publicada não traz dados. Na aba **Uploads e export**:
 - **Relatório de endereços** (`enderecos_AAAAMMDD.xlsx`, com Endereço, Código, Descrição e Quantidade): alimenta o Mapa 3D, o Dashboard, o Estoque, os Endereços, a Telemetria, o Inventário cego e a Contagem guiada. Num relatório mais novo, o item que continua no mesmo endereço mantém a data de entrada. Categoria e marca são deduzidas pela descrição.
 - **Medidas dos itens** (Código, Peso em g, Altura, Largura e Comprimento em cm): alimentam a Ficha técnica e o capítulo Medidas da telemetria.
+- **Armazenagem (WMS)** (`armazenagem_.xlsx`, com a aba Capacidade e as abas base glp, base arm40 e base bloqueados): alimenta a aba **Tesseract** (armazém em 3D com ocupação por corredor, paletes, lote, validade e FEFO) e a lista da **Contagem guiada da Expedição** (as contagens já feitas são mantidas quando a planilha é atualizada). O app de Expedição também importa essa planilha direto.
 - **Catálogo e fotos**: a planilha do catálogo (SKU, Produto, Variação, Marca, Categoria, Preço, Disponível, Descrição, Ficha técnica, Link e Fotos) e os `.zip` das fotos. A Ficha técnica passa a mostrar a foto do produto e os dados do catálogo. As fotos são lidas no próprio aparelho, reduzidas para 640 px e guardadas no navegador (IndexedDB); só entram as fotos citadas no catálogo. Carregue o catálogo antes das fotos. Com tudo carregado, **Baixar .json** gera um pacote único (catálogo + fotos) que outro aparelho carrega pelo mesmo botão Catálogo, sem precisar dos `.zip`.
 - **Exportar**: um Excel com saldo por item, posição por endereço, endereços e movimentações.
 
