@@ -14,7 +14,7 @@ App web de página única para controlar o estoque de materiais de marketing de 
 | **Endereços** | Visão por posição: o que está em cada endereço e o que está vazio. |
 | **Ficha técnica** | Peso e dimensões do produto, com desenho isométrico cotado. |
 | **Planilha x Protheus** | Compara o saldo da planilha de controle com o do ERP e aponta divergências. |
-| **Tesseract** | Armazenagem do WMS em 3D: corredores, níveis e paletes, com produto, lote, validade, FEFO e a foto do catálogo. |
+| **Tesseract** | Armazenagem do WMS em 3D: corredores, níveis e paletes, com produto, lote, validade, FEFO e a foto do catálogo. O botão **Ficha técnica** lista os produtos armazenados com foto, dados do site, estoque por endereço e paletização. |
 | **Telemetria** | Apresentação animada em capítulos: produtos, posições, itens fora da área, Protheus, medidas e 3D. |
 | **Inventário cego** | O conferente digita a quantidade sem ver o saldo. A linha fica verde se bater e vermelha se não bater, e aí ele faz a 2ª contagem. O resultado sai em Excel. |
 | **Contagem guiada** | Mostra um item por vez, em tela cheia, pensada para o celular. Tem dois modos, descritos abaixo. |
