@@ -2118,6 +2118,7 @@ function mXlsx(){if(!window.XLSX){toast('Excel indisponível',1);return}
   var pr=[['Endereço','Código','Descrição','Lote','Quantidade','Observação','Conferente','Data/hora']].concat(MS.perd.map(function(x){return [x.a,x.c,x.d,x.l,x.q,x.o,x.by,new Date(x.t).toLocaleString('pt-BR')]}));
   var wp=XLSX.utils.aoa_to_sheet(pr);wp['!cols']=[10,12,46,14,11,30,16,18].map(function(w){return {wch:w}});XLSX.utils.book_append_sheet(wb,wp,'Perdidos');
   gBaixar('inventario_marketing_'+gData()+'.xlsx',wb)}
+// ---- fim do bloco copiado para o app dos conferentes (tools/gerar_expedicao.py)
 VIEWS['contagem-guiada']=vGuiada;VIEWS.carregar=vCarregar;VIEWS.uploads=vCarregar;
 // ---------- Tesseract (armazenagem do WMS em 3D) · planilha armazenagem_.xlsx guardada só neste aparelho
 // A mesma planilha alimenta a Contagem guiada da Expedição (abas base glp / base arm40 / base bloqueados).
