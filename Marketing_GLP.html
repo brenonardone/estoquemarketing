@@ -608,6 +608,24 @@ input::placeholder{color:var(--ink-faint)}
 
 /* KPI sem ícone decorativo: o rótulo já diz o que é o número */
 .dk>i{display:none!important}
+/* ficha técnica: foto do catálogo */
+.ftph{width:86px;height:62px;display:grid;place-items:center;background:#fff;border-radius:var(--r-sm);overflow:hidden}
+.ftph img{max-width:100%;max-height:100%;object-fit:contain}
+.ftfoto{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:8px 0 12px}
+.ftvis.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:stretch;margin:8px 0 10px}
+.ftvis.two .ftfoto,.ftvis.two .ftdraw{margin:0}.ftvis.two .ftfm{height:100%;min-height:240px;max-height:340px}
+.ftvis.two .ftdraw svg{width:100%;height:auto}
+@media (max-width:560px){.ftvis.two{grid-template-columns:minmax(0,1fr)}}
+.ftfm{width:100%;height:min(46vh,360px);object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:var(--r-lg)}
+.ftths{display:flex;gap:6px;flex-wrap:wrap}.ftth{width:56px;height:56px;padding:3px!important;background:#fff!important}.ftth img{width:100%;height:100%;object-fit:contain}
+.ftth.on{border-color:var(--accent)!important}
+.ftcat{display:flex;flex-direction:column;gap:10px;padding:12px 0 2px}
+.ftcat>b{font-size:var(--t-lg);font-weight:600}
+.ftcat dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px 16px;margin:0}
+.ftcat dt{font-size:var(--t-xs);color:var(--muted)}.ftcat dd{margin:2px 0 0;font-weight:500}
+.ftdesc,.ftspec{margin:0;font-size:var(--t-md);line-height:1.55;color:var(--ink)}.ftspec{color:var(--muted);font-size:var(--t-sm)}
+.ftvis+.mini,.ftfoto+.ftnone{margin-top:0}.ftfoto+.ftnone{padding:14px 16px!important}
+.ftlink{align-self:flex-start;color:var(--accent);font-weight:500;text-decoration:none}.ftlink:hover{text-decoration:underline}
 /* uploads: botões pequenos e alinhados; exportar é ação, remover é secundária */
 .upb{font:500 var(--t-sm) var(--f-ui)!important;min-height:32px!important}
 #upxl{border:1px solid var(--line-strong)!important;background:var(--surface)!important}
@@ -764,8 +782,12 @@ function vCarregar(m){var nc={};D.items.forEach(function(a){nc[a[0]]=1});
   m.innerHTML='<div class="wrap"><div class="dtop"><div><h1>Uploads e export</h1></div></div><div class="card" style="padding:6px 18px 4px">'+
   row('Relatório de endereços',BI?esc(BI.fonte)+' · '+new Date(BI.imp).toLocaleDateString('pt-BR')+' · '+fmt(Object.keys(nc).length)+' códigos':D.items.length?esc(D.fonte||'Base embutida')+' · '+fmt(Object.keys(nc).length)+' códigos':'Nenhuma planilha carregada',upSm('bifile',BI?'Atualizar':'Carregar',1)+(BI?upSm('birm','Remover'):'')).replace('border-top:1px solid var(--line)','border-top:0')+
   row('Medidas dos itens',MDI?esc(MDI.fonte)+' · '+fmt(Object.keys(MDI.med).length)+' códigos':'Nenhuma planilha carregada',upSm('mdfile',MDI?'Atualizar':'Carregar',1)+(MDI?upSm('mdrm','Remover'):''))+
+  row('Catálogo e fotos',CATI?esc(CATI.fonte)+' · '+fmt(Object.keys(CATI.itens).length)+' SKUs · '+fmt(Object.keys(CATF).length)+' fotos':'Planilha do catálogo e .zip das fotos, para a Ficha técnica',upSm('catfile',CATI?'Atualizar catálogo':'Catálogo',1)+(CATI?'<label class="ximp" style="flex:0 0 auto"><input type="file" id="catzip" accept=".zip" multiple hidden><span class="btnlike sec upb">Fotos (.zip)</span></label>'+upSm('catrm','Remover'):''))+
   row('Exportar','Saldo por item, posição por endereço, endereços e movimentações',upSm('upxl','Baixar Excel'))+'</div></div>';
   $('bifile').onchange=function(){if(this.files&&this.files[0])biImport(this.files[0])};mdBind();
+  $('catfile').onchange=function(){if(this.files&&this.files[0])catImport(this.files[0])};
+  if($('catzip'))$('catzip').onchange=function(){if(this.files&&this.files.length)catFotosImport(this.files)};
+  if($('catrm'))$('catrm').onclick=function(){if(!confirm('Remover o catálogo e as fotos deste aparelho?'))return;catRemove().then(function(){location.reload()})};
   if($('birm'))$('birm').onclick=function(){if(!confirm('Remover o relatório de endereços deste aparelho?'))return;try{localStorage.removeItem(BIK)}catch(e){}location.reload()};
   if($('mdrm'))$('mdrm').onclick=function(){if(!confirm('Remover as medidas deste aparelho?'))return;try{localStorage.removeItem(MDK)}catch(e){}location.reload()};
   $('upxl').onclick=function(){if(!D.items.length){toast('Carregue o relatório de endereços primeiro.',1);return}if(typeof XLSX==='undefined'){toast('Excel indisponível: precisa de internet.',1);return}
@@ -791,6 +813,63 @@ function mdImport(file){if(!window.XLSX){toast('Excel indisponível: o app preci
     try{sessionStorage.setItem(BIK+'.msg',fmt(n)+' medidas carregadas de '+file.name)}catch(e){}
     location.reload()}catch(err){toast('Não consegui ler esse arquivo: '+err.message,1)}};
   rd.readAsArrayBuffer(file)}
+
+// ---------- Catálogo e fotos (planilha do e-commerce + .zip de fotos), guardados só neste aparelho (IndexedDB)
+// Nada disso vai para o repositório: o conferente/gestor carrega em Uploads e export.
+var CATI=null,CATF={},CATU={};
+function catDb(){return new Promise(function(ok,ko){if(!window.indexedDB)return ko(new Error('este navegador não guarda arquivos'));var r=indexedDB.open('estoqueMkt.catalogo',1);
+  r.onupgradeneeded=function(){var d=r.result;if(!d.objectStoreNames.contains('kv'))d.createObjectStore('kv');if(!d.objectStoreNames.contains('foto'))d.createObjectStore('foto')};
+  r.onsuccess=function(){ok(r.result)};r.onerror=function(){ko(r.error)}})}
+function catIdb(st,mode,fn){return catDb().then(function(d){return new Promise(function(ok,ko){var t=d.transaction(st,mode),q=fn(t.objectStore(st));t.oncomplete=function(){ok(q&&'result' in q?q.result:undefined)};t.onerror=t.onabort=function(){ko(t.error)}})})}
+function catBrl(v){return Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}
+function catInfo(c){return CATI&&CATI.itens[c]||null}
+function catFoto1(c){var i=catInfo(c);if(!i)return '';for(var k=0;k<i.f.length;k++)if(CATF[i.f[k]])return i.f[k];return ''}
+function catFotos(c){var i=catInfo(c);return i?i.f.filter(function(f){return CATF[f]}):[]}
+function catImg(f,cls){return '<img class="'+(cls||'')+'" data-foto="'+esc(f)+'" alt="" decoding="async">'}
+function catHydrate(el){(el||document).querySelectorAll('img[data-foto]:not([src])').forEach(function(im){var f=im.dataset.foto;
+  if(CATU[f]){im.src=CATU[f];return}catIdb('foto','readonly',function(s){return s.get(f)}).then(function(b){if(b){CATU[f]=CATU[f]||URL.createObjectURL(b);im.src=CATU[f]}}).catch(function(){})})}
+function catLoad(){return catIdb('kv','readonly',function(s){return s.get('info')}).then(function(o){if(!o||o.v!==1)return;CATI=o;
+    return catIdb('foto','readonly',function(s){return s.getAllKeys()}).then(function(ks){CATF={};(ks||[]).forEach(function(k){CATF[k]=1})})})
+  .then(function(){if(CATI&&(cur==='ficha'||cur==='uploads'||cur==='carregar'))render()}).catch(function(){})}
+function catBase(p){return String(p||'').split(/[\\\/]/).pop().trim()}
+function catImport(file){if(!window.XLSX){toast('Excel indisponível: o app precisa de internet para ler planilhas.',1);return}
+  var rd=new FileReader();rd.onload=function(){try{var wb=XLSX.read(new Uint8Array(rd.result),{type:'array'}),R=null,hi=-1,k={};
+    wb.SheetNames.some(function(n){var T=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:''});
+      for(var i=0;i<Math.min(10,T.length);i++){var m={};T[i].forEach(function(h,j){var x=xNorm(h);
+          if(x==='SKU'||/^COD/.test(x))m.c=m.c==null?j:m.c;else if(x==='PRODUTO'||x==='NOME')m.n=j;else if(/^VARIA/.test(x))m.v=j;else if(x==='MARCA')m.m=j;else if(x==='CATEGORIA')m.g=j;
+          else if(x==='PRECO')m.p=j;else if(x==='PRECODE')m.pd=j;else if(/^DISPON/.test(x))m.ds=j;else if(/^DESCRI/.test(x))m.d=j;else if(/^FICHA/.test(x))m.ft=j;else if(x==='LINK')m.l=j;else if(/^FOTOS/.test(x))m.f=j});
+        if(m.c!=null&&m.n!=null){R=T;hi=i;k=m;return true}}return false});
+    if(!R){toast('Não achei as colunas SKU e Produto na planilha do catálogo.',1);return}
+    var it={},n=0,g=function(r,j){return j==null?'':String(r[j]==null?'':r[j]).trim()};
+    for(var j=hi+1;j<R.length;j++){var r=R[j],c=g(r,k.c).toUpperCase();if(!c||it[c])continue;
+      var ft=g(r,k.ft).split(/\r?\n/).filter(function(x){return x&&!/^tags\s*:/i.test(x)}).join('\n');
+      it[c]={n:g(r,k.n),v:g(r,k.v),m:g(r,k.m),g:g(r,k.g),p:xNum(r[k.p]),pd:xNum(r[k.pd]),ds:/^s/i.test(g(r,k.ds))?1:/^n/i.test(g(r,k.ds))?0:null,
+        d:g(r,k.d),ft:ft,l:/^https:\/\//.test(g(r,k.l))?g(r,k.l):'',f:g(r,k.f).split(/\r?\n/).map(catBase).filter(Boolean)};n++}
+    if(!n){toast('O catálogo não tem linhas com SKU.',1);return}
+    var o={v:1,fonte:file.name,imp:new Date().toISOString(),itens:it};
+    catIdb('kv','readwrite',function(s){return s.put(o,'info')}).then(function(){var em=Object.keys(P).filter(function(c){return it[c]&&sum(byC[c]||[])>0}).length;
+      try{sessionStorage.setItem(BIK+'.msg',fmt(n)+' SKUs do catálogo carregados · '+fmt(em)+' estão no estoque')}catch(e){}location.reload()})
+      .catch(function(e){toast('Este navegador não deixou salvar o catálogo: '+e.message,1)})}catch(err){toast('Não consegui ler esse arquivo: '+err.message,1)}};
+  rd.readAsArrayBuffer(file)}
+// Fotos: lê o .zip no próprio aparelho, guarda só as fotos citadas no catálogo, reduzidas para 640 px (JPEG em fundo branco).
+function catReduz(bytes,ext){return new Promise(function(ok){var u=URL.createObjectURL(new Blob([bytes],{type:ext==='jpg'||ext==='jpeg'?'image/jpeg':'image/'+ext})),im=new Image();
+  im.onload=function(){var s=Math.min(1,640/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.max(1,Math.round(im.naturalWidth*s)),h=Math.max(1,Math.round(im.naturalHeight*s)),cv=document.createElement('canvas');
+    cv.width=w;cv.height=h;var x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);URL.revokeObjectURL(u);cv.toBlob(function(b){ok(b)},'image/jpeg',.84)};
+  im.onerror=function(){URL.revokeObjectURL(u);ok(null)};im.src=u})}
+function catFotosImport(files){if(!CATI){toast('Carregue o catálogo antes das fotos: é ele que liga cada foto ao código.',1);return}
+  if(!window.XLSX||!XLSX.CFB){toast('Leitor de .zip indisponível: o app precisa de internet.',1);return}
+  var ref={};Object.keys(CATI.itens).forEach(function(c){CATI.itens[c].f.forEach(function(f){ref[f]=1})});
+  var fs=[].slice.call(files),feitas=0,ign=0,erro=0;
+  var lerZip=function(file){return new Promise(function(ok,ko){var rd=new FileReader();rd.onload=function(){try{ok(XLSX.CFB.read(new Uint8Array(rd.result),{type:'array'}))}catch(e){ko(e)}};rd.onerror=function(){ko(rd.error)};rd.readAsArrayBuffer(file)})};
+  var seq=fs.reduce(function(pr,file){return pr.then(function(){toast('Lendo '+file.name+'…');return lerZip(file)}).then(function(z){
+      var ents=z.FileIndex.map(function(e,i){return {e:e,p:z.FullPaths[i]}}).filter(function(x){return x.e.type===2&&x.e.content&&/\.(png|jpe?g|webp)$/i.test(x.p)});
+      return ents.reduce(function(p2,x){return p2.then(function(){var b=catBase(x.p);if(!ref[b]){ign++;return}
+        return catReduz(x.e.content,b.split('.').pop().toLowerCase()).then(function(bl){if(!bl){erro++;return}
+          return catIdb('foto','readwrite',function(s){return s.put(bl,b)}).then(function(){feitas++;if(feitas%20===0)toast(fmt(feitas)+' fotos guardadas…')})})})},Promise.resolve())})},Promise.resolve());
+  seq.then(function(){try{sessionStorage.setItem(BIK+'.msg',fmt(feitas)+' fotos guardadas'+(ign?' · '+fmt(ign)+' fora do catálogo ignoradas':'')+(erro?' · '+fmt(erro)+' não abriram':''))}catch(e){}location.reload()})
+    .catch(function(e){toast('Não consegui ler o .zip: '+e.message,1)})}
+function catRemove(){return catIdb('kv','readwrite',function(s){return s.clear()}).then(function(){return catIdb('foto','readwrite',function(s){return s.clear()})})}
+catLoad();
 
 // ---------- cadastro (Catálogo + o que veio da planilha + itens novos)
 var P={};
@@ -1069,21 +1148,22 @@ function ftDesenho(md,cod,big){var W=big?440:150,H=big?340:110,A=md.a||0,L=md.l|
     g+=cot(3,7,-30,0,'A '+nb(A)+' cm')+cot(3,2,-13,23,'L '+nb(L)+' cm')+(C>=mx*.08?cot(2,1,13,23,'C '+nb(C)+' cm'):'')}
   return g+'</svg>'}
 function ftLista(){var q=nrm(FT.q.trim());return Object.keys(P).filter(function(c){var p=P[c],md=ftMed(c),s=sum(byC[c]||[]);
-  if(!md)return false;// Breno 01/12: só itens com medida na ficha
+  var ci=catInfo(c);if(!md&&!ci)return false;// Breno 01/12: só itens com medida na ficha; 22/12: ou com ficha/foto do catálogo
+  if(FT.s==='f'&&!catFoto1(c))return false;if((FT.s==='v'||FT.s==='p')&&!md)return false;
   if(FT.sal&&!s)return false;if(FT.m&&p.m!==FT.m)return false;if(FT.g&&p.g!==FT.g)return false;if(FT.s==='v'&&md.c!=null&&md.c<=.5)return false;if(FT.s==='p'&&!(md&&md.c!=null&&md.c<=.5))return false;
   if(q&&nrm(c).indexOf(q)<0&&nrm(p.d||'').indexOf(q)<0)return false;return true}).sort()}
-function vFicha(m){var all=Object.keys(P).filter(function(c){return sum(byC[c]||[])>0&&ftMed(c)}),ls=ftLista();
+function vFicha(m){var all=Object.keys(P).filter(function(c){return sum(byC[c]||[])>0&&(ftMed(c)||catInfo(c))}),ls=ftLista();
   if(!FT.sel||ls.indexOf(FT.sel)<0)FT.sel=ls[0]||'';
   var mks=Object.keys(all.reduce(function(s,c){if(P[c].m)s[P[c].m]=1;return s},{})).sort(),gks=Object.keys(all.reduce(function(s,c){if(P[c].g)s[P[c].g]=1;return s},{})).sort();
   var opt=function(v,t,cur){return '<option value="'+esc(v)+'"'+(v===cur?' selected':'')+'>'+esc(t)+'</option>'};
-  var h='<div class="wrap dsh"><div class="dtop"><div><h1>Ficha técnica</h1><p>Medidas e peso do produto (sem embalagem), com desenho do produto em escala. Clique num item da lista para ver a ficha.</p></div></div>';
-  h+='<div class="dks">'+[['tag','Itens na ficha',fmt(all.length),'com medida e saldo'],['box','Com volume',fmt(all.filter(function(c){var md=ftMed(c);return !(md.c!=null&&md.c<=.5)}).length),'altura, largura e comprimento','ok'],['stack','Planos',fmt(all.filter(function(c){var md=ftMed(c);return md&&md.c!=null&&md.c<=.5}).length),'espessura até 0,5 cm']].map(function(x){return '<div class="dk '+(x[4]||'')+'"><i>'+ico(x[0])+'</i><div><span>'+x[1]+'</span><b>'+x[2]+'</b><em>'+x[3]+'</em></div></div>'}).join('')+'</div>';
+  var h='<div class="wrap dsh"><div class="dtop"><div><h1>Ficha técnica</h1><p>Foto, dados do catálogo, medidas e peso do produto (sem embalagem). Clique num item da lista para ver a ficha.</p></div></div>';
+  h+='<div class="dks">'+[['tag','Itens na ficha',fmt(all.length),'com saldo e medida ou catálogo'],['tag','Com foto',fmt(all.filter(catFoto1).length),CATI?'do catálogo carregado':'carregue em Uploads e export'],['box','Com volume',fmt(all.filter(function(c){var md=ftMed(c);return md&&!(md.c!=null&&md.c<=.5)}).length),'altura, largura e comprimento','ok'],['stack','Planos',fmt(all.filter(function(c){var md=ftMed(c);return md&&md.c!=null&&md.c<=.5}).length),'espessura até 0,5 cm']].map(function(x){return '<div class="dk '+(x[4]||'')+'"><i>'+ico(x[0])+'</i><div><span>'+x[1]+'</span><b>'+x[2]+'</b><em>'+x[3]+'</em></div></div>'}).join('')+'</div>';
   h+='<div class="dflt"><input id="ft_q" placeholder="Código ou descrição" value="'+esc(FT.q)+'" autocomplete="off"><select id="ft_m">'+opt('','Todas as marcas',FT.m)+mks.map(function(k){return opt(k,k,FT.m)}).join('')+'</select><select id="ft_g">'+opt('','Todas as categorias',FT.g)+gks.map(function(k){return opt(k,k,FT.g)}).join('')+'</select>'+
-    '<select id="ft_s">'+opt('','Todos os itens',FT.s)+opt('v','Só com volume',FT.s)+opt('p','Só itens planos',FT.s)+'</select><label class="ftchk"><input type="checkbox" id="ft_sal"'+(FT.sal?' checked':'')+'> só com saldo</label></div>';
+    '<select id="ft_s">'+opt('','Todos os itens',FT.s)+opt('v','Só com volume',FT.s)+opt('p','Só itens planos',FT.s)+opt('f','Só com foto',FT.s)+'</select><label class="ftchk"><input type="checkbox" id="ft_sal"'+(FT.sal?' checked':'')+'> só com saldo</label></div>';
   h+='<div class="ftwrap"><div class="ftlist card"><h2>'+fmt(ls.length)+(ls.length===1?' item':' itens')+' <span class="sp">A × L × C em cm</span></h2><div class="ftrows">'+ls.slice(0,FT.n).map(function(c){var p=P[c],md=ftMed(c);
-      return '<button class="ftr'+(c===FT.sel?' on':'')+'" data-c="'+esc(c)+'">'+(md?ftDesenho(md,c,0):'<span class="ftno">sem<br>medida</span>')+'<span class="ftt"><b>'+esc(c)+'</b><span class="ell">'+esc(p.d||'')+'</span><em>'+(md?nb(md.a)+' × '+nb(md.l)+' × '+nb(md.c)+' cm · '+ftPeso(md.p):'Sem medida cadastrada')+'</em></span><u>'+fmt(sum(byC[c]||[]))+'<small>un</small></u></button>'}).join('')+
+      return '<button class="ftr'+(c===FT.sel?' on':'')+'" data-c="'+esc(c)+'">'+(catFoto1(c)?'<span class="ftph">'+catImg(catFoto1(c))+'</span>':md?ftDesenho(md,c,0):'<span class="ftno">sem<br>foto</span>')+'<span class="ftt"><b>'+esc(c)+'</b><span class="ell">'+esc(p.d||'')+'</span><em>'+(md?nb(md.a)+' × '+nb(md.l)+' × '+nb(md.c)+' cm · '+ftPeso(md.p):catInfo(c)&&catInfo(c).p!=null?catBrl(catInfo(c).p)+' no site · sem medida':'Sem medida cadastrada')+'</em></span><u>'+fmt(sum(byC[c]||[]))+'<small>un</small></u></button>'}).join('')+
     (ls.length>FT.n?'<button class="ghost" id="ft_more" style="margin-top:8px">Mostrar mais '+Math.min(120,ls.length-FT.n)+'</button>':'')+(ls.length?'':'<div class="empty">Nenhum item com esse filtro.</div>')+'</div></div><div class="ftcard card" id="ft_card"></div></div></div>';
-  m.innerHTML=h;ftCard();
+  m.innerHTML=h;ftCard();catHydrate(m);
   var re=function(){var y=$('view').scrollTop;vFicha(m);$('view').scrollTop=y};
   var tq;$('ft_q').oninput=function(){var v=this.value;clearTimeout(tq);tq=setTimeout(function(){FT.q=v;FT.n=120;re();var i=$('ft_q');i.focus();i.setSelectionRange(v.length,v.length)},300)};
   $('ft_m').onchange=function(){FT.m=this.value;FT.n=120;re()};$('ft_g').onchange=function(){FT.g=this.value;FT.n=120;re()};$('ft_s').onchange=function(){FT.s=this.value;FT.n=120;re()};$('ft_sal').onchange=function(){FT.sal=this.checked?1:0;FT.n=120;re()};
@@ -1092,14 +1172,23 @@ function vFicha(m){var all=Object.keys(P).filter(function(c){return sum(byC[c]||
 function ftCard(){var el=$('ft_card');if(!el)return;var c=FT.sel;if(!c){el.innerHTML='<div class="empty">Escolha um item na lista.</div>';return}
   var p=P[c]||{},md=ftMed(c),ls=(byC[c]||[]).filter(function(l){return l.q}),ad={};ls.forEach(function(l){ad[l.a]=(ad[l.a]||0)+l.q});var s=sum(ls);
   var h='<div class="fth"><div><code>'+esc(c)+'</code><h3>'+esc(p.d||'(sem cadastro)')+'</h3><p>'+esc(p.m||'Sem marca')+' · '+esc(p.g||'Sem categoria')+'</p></div><button class="sm" data-ft="item">Ficha do item</button></div>';
+  var ci=catInfo(c),fs=catFotos(c);
+  var fh=fs.length?'<div class="ftfoto">'+catImg(fs[0],'ftfm')+(fs.length>1?'<div class="ftths">'+fs.map(function(f,i){return '<button class="ftth'+(i?'':' on')+'" data-fz="'+esc(f)+'" aria-label="Foto '+(i+1)+'">'+catImg(f)+'</button>'}).join('')+'</div>':'')+'</div>':'';
+  if(!md)h+=fh;
   if(md){var plano=md.c!=null&&md.c<=.5,vol=md.a&&md.l&&md.c?md.a*md.l*md.c:null;
-    h+='<div class="ftdraw">'+ftDesenho(md,c,1)+(plano?'<span class="ftbadge">Item plano: espessura de '+nb(md.c)+' cm (desenho com espessura mínima para aparecer)</span>':'')+'</div>';
+    h+='<div class="ftvis'+(fh?' two':'')+'">'+fh+'<div class="ftdraw">'+ftDesenho(md,c,1)+(plano?'<span class="ftbadge">Item plano: espessura de '+nb(md.c)+' cm (desenho com espessura mínima para aparecer)</span>':'')+'</div></div>';
     h+='<div class="mini m4"><div><span>Altura</span><b>'+nb(md.a)+' cm</b></div><div><span>Largura</span><b>'+nb(md.l)+' cm</b></div><div><span>Comprimento</span><b>'+nb(md.c)+' cm</b></div><div><span>Peso</span><b>'+ftPeso(md.p)+'</b></div></div>';
     h+='<div class="mini m4" style="margin-top:8px"><div><span>Volume do produto</span><b>'+(vol?nb(vol/1000,2)+' L':'—')+'</b></div><div><span>Volume total</span><b>'+(vol?nb(vol*s/1e6,3)+' m³':'—')+'</b></div><div><span>Peso total</span><b>'+(md.p!=null?ftPeso(md.p*s):'—')+'</b></div><div><span>Saldo</span><b>'+fmt(s)+' un</b></div></div>';
     h+='<p class="note" style="margin:8px 0 0">A = altura, L = largura, C = comprimento. Medidas do produto, não da caixa. Totais = produto × saldo, sem contar embalagem.</p>'}
   else h+='<div class="ftnone"><b>Sem medida cadastrada</b><span>Meça altura, largura, comprimento e peso e lance na planilha de medidas para o desenho aparecer aqui.</span></div><div class="mini m4"><div><span>Saldo</span><b>'+fmt(s)+' un</b></div></div>';
+  if(ci){var dl=function(k,v){return v?'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>':''};
+    h+='<h2 style="margin-top:16px">No catálogo <span class="sp">'+esc(CATI.fonte)+'</span></h2><div class="ftcat"><b>'+esc(ci.n)+(ci.v?' <span class="mut">· '+esc(ci.v)+'</span>':'')+'</b><dl>'+
+      dl('Marca',esc(ci.m))+dl('Categoria',esc(ci.g))+dl('Preço no site',ci.p!=null?catBrl(ci.p)+(ci.pd&&ci.pd>ci.p?' <s class="mut">'+catBrl(ci.pd)+'</s>':''):'')+dl('Disponível no site',ci.ds===1?'Sim':ci.ds===0?'Não':'')+'</dl>'+
+      (ci.d?'<p class="ftdesc">'+esc(ci.d).replace(/\n+/g,'<br>')+'</p>':'')+(ci.ft?'<p class="ftspec">'+esc(ci.ft).replace(/\n+/g,'<br>')+'</p>':'')+
+      (ci.l?'<a class="ftlink" href="'+esc(ci.l)+'" target="_blank" rel="noopener noreferrer">Ver no site ↗</a>':'')+'</div>'}
   h+='<h2 style="margin-top:14px">Onde está <span class="sp">clique abre a posição</span></h2><div class="ftads">'+(Object.keys(ad).length?Object.keys(ad).sort().map(function(a){return '<button class="chip" data-ft="addr" data-a="'+esc(a)+'">'+esc(lab(a))+' <i>'+fmt(ad[a])+' un</i></button>'}).join(''):'<span class="mut">Sem saldo no momento.</span>')+'</div>';
-  el.innerHTML=h;
+  el.innerHTML=h;catHydrate(el);
+  el.querySelectorAll('[data-fz]').forEach(function(b){b.onclick=function(){var im=el.querySelector('.ftfm');im.removeAttribute('src');im.dataset.foto=b.dataset.fz;catHydrate(el);el.querySelectorAll('.ftth').forEach(function(x){x.classList.toggle('on',x===b)})}});
   el.querySelectorAll('[data-ft]').forEach(function(b){b.onclick=function(){if(b.dataset.ft==='item')openItem(c);else openAddr(b.dataset.a)}})}
 
 // ---------- Painel

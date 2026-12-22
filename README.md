@@ -66,9 +66,10 @@ Abra o `saida_local.html` no navegador.
 A versão publicada não traz dados. Na aba **Uploads e export**:
 - **Relatório de endereços** (`enderecos_AAAAMMDD.xlsx`, com Endereço, Código, Descrição e Quantidade): alimenta o Mapa 3D, o Dashboard, o Estoque, os Endereços, a Telemetria, o Inventário cego e a Contagem guiada. Num relatório mais novo, o item que continua no mesmo endereço mantém a data de entrada. Categoria e marca são deduzidas pela descrição.
 - **Medidas dos itens** (Código, Peso em g, Altura, Largura e Comprimento em cm): alimentam a Ficha técnica e o capítulo Medidas da telemetria.
+- **Catálogo e fotos**: a planilha do catálogo (SKU, Produto, Variação, Marca, Categoria, Preço, Disponível, Descrição, Ficha técnica, Link e Fotos) e os `.zip` das fotos. A Ficha técnica passa a mostrar a foto do produto e os dados do catálogo. As fotos são lidas no próprio aparelho, reduzidas para 640 px e guardadas no navegador (IndexedDB); só entram as fotos citadas no catálogo. Carregue o catálogo antes das fotos.
 - **Exportar**: um Excel com saldo por item, posição por endereço, endereços e movimentações.
 
-As planilhas ficam guardadas só no aparelho.
+As planilhas e as fotos ficam guardadas só no aparelho. Nada disso vai para o repositório.
 
 ### Versão sem dados
 
