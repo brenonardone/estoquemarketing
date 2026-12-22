@@ -18,6 +18,18 @@ const arquivo = path.resolve(process.argv[2] || 'expedicao/index.html');
   const erros = [];
   page.on('pageerror', (e) => erros.push(e.message));
   page.on('dialog', (d) => d.accept());
+  // Tela de senha: precisa aparecer e esconder o app; depois o teste entra gravando o acesso como o app faz.
+  {
+    const fs = require('fs');
+    const m = /var ACESSO=\{k:'([^']+)',s:'[0-9a-f]+',h:'([0-9a-f]+)'/.exec(fs.readFileSync(arquivo, 'utf8'));
+    if (!m) throw new Error('Tela de senha não encontrada no arquivo.');
+    await page.goto('file://' + arquivo, { waitUntil: 'load' });
+    await page.waitForSelector('#gate input', { timeout: 10000 });
+    await page.fill('#gate input', 'senha-errada');
+    await page.click('#gate button');
+    await page.waitForFunction(() => /incorreta/.test(document.querySelector('#gate .ge').textContent), null, { timeout: 15000 });
+    await page.evaluate(([k, h]) => localStorage.setItem(k, h), [m[1], m[2]]);
+  }
   await page.goto('file://' + arquivo);
   await page.waitForFunction(() => window.XLSX, null, { timeout: 30000 });
 

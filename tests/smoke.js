@@ -4,7 +4,7 @@ const { chromium } = require('playwright');
 const path = require('path');
 
 const arquivo = path.resolve(process.argv[2] || 'Marketing_GLP.html');
-const telas = ['dashboard', 'estoque', 'enderecos', 'ficha', 'protheus', 'telemetria', 'inventario-cego', 'contagem-guiada', 'mapa-3d'];
+const telas = ['dashboard', 'estoque', 'enderecos', 'ficha', 'protheus', 'telemetria', 'inventario-cego', 'contagem-guiada', 'tesseract', 'uploads', 'mapa-3d'];
 
 (async () => {
   const browser = await chromium.launch();
@@ -26,6 +26,18 @@ const telas = ['dashboard', 'estoque', 'enderecos', 'ficha', 'protheus', 'teleme
   let tela = 'carregamento';
   page.on('pageerror', (e) => erros.push(`[${tela}] ${e.message}`));
 
+  // Tela de senha: precisa aparecer e esconder o app; depois o teste entra gravando o acesso como o app faz.
+  {
+    const fs = require('fs');
+    const m = /var ACESSO=\{k:'([^']+)',s:'[0-9a-f]+',h:'([0-9a-f]+)'/.exec(fs.readFileSync(arquivo, 'utf8'));
+    if (!m) throw new Error('Tela de senha não encontrada no arquivo.');
+    await page.goto('file://' + arquivo, { waitUntil: 'load' });
+    await page.waitForSelector('#gate input', { timeout: 10000 });
+    await page.fill('#gate input', 'senha-errada');
+    await page.click('#gate button');
+    await page.waitForFunction(() => /incorreta/.test(document.querySelector('#gate .ge').textContent), null, { timeout: 15000 });
+    await page.evaluate(([k, h]) => localStorage.setItem(k, h), [m[1], m[2]]);
+  }
   await page.goto('file://' + arquivo, { waitUntil: 'load' });
   await page.waitForTimeout(2000);
   for (const t of telas) {
