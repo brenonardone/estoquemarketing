@@ -628,7 +628,7 @@ input::placeholder{color:var(--ink-faint)}
 .ftlink{align-self:flex-start;color:var(--accent);font-weight:500;text-decoration:none}.ftlink:hover{text-decoration:underline}
 /* uploads: botões pequenos e alinhados; exportar é ação, remover é secundária */
 .upb{font:500 var(--t-sm) var(--f-ui)!important;min-height:32px!important}
-#upxl{border:1px solid var(--line-strong)!important;background:var(--surface)!important}
+#upxl,#catjs{border:1px solid var(--line-strong)!important;background:var(--surface)!important}
 #birm,#mdrm{color:var(--muted)!important}#birm:hover,#mdrm:hover{color:var(--crit)!important;background:transparent!important}
 .fo input.q::placeholder{font:500 17px var(--f-ui);letter-spacing:0}
 /* sobreposições do 3D: rótulo neutro */
@@ -776,16 +776,17 @@ function biImport(file){if(!window.XLSX){toast('Excel indisponível: o app preci
     try{sessionStorage.setItem(BIK+'.msg',fmt(it.length)+' linhas carregadas de '+file.name+(BI||DORIG.length?' · '+fmt(mant)+' mantiveram a data de entrada':'')+(sem?' · '+fmt(sem)+' linhas sem endereço, código ou quantidade ignoradas':''))}catch(e){}
     location.hash='dashboard';location.reload()}catch(err){toast('Não consegui ler esse arquivo: '+err.message,1)}};
   rd.readAsArrayBuffer(file)}
-function upSm(id,t,file){var st='style="min-height:34px;font-size:12px;padding:0 14px;width:auto;flex:0 0 auto;text-transform:none;letter-spacing:0"';return file?'<label class="ximp" style="flex:0 0 auto"><input type="file" id="'+id+'" accept=".xlsx,.xls,.csv" hidden><span class="btnlike sec upb" '+st+'>'+t+'</span></label>':'<button class="ghost sm upb" id="'+id+'" style="min-height:34px;font-size:12px;padding:0 14px">'+t+'</button>'}
+function upSm(id,t,file,acc){var st='style="min-height:34px;font-size:12px;padding:0 14px;width:auto;flex:0 0 auto;text-transform:none;letter-spacing:0"';return file?'<label class="ximp" style="flex:0 0 auto"><input type="file" id="'+id+'" accept="'+(acc||'.xlsx,.xls,.csv')+'" hidden><span class="btnlike sec upb" '+st+'>'+t+'</span></label>':'<button class="ghost sm upb" id="'+id+'" style="min-height:34px;font-size:12px;padding:0 14px">'+t+'</button>'}
 function vCarregar(m){var nc={};D.items.forEach(function(a){nc[a[0]]=1});
   var row=function(t,sub,btns){return '<div style="display:flex;align-items:center;gap:12px;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line)"><div style="min-width:0"><b style="font-size:14px">'+t+'</b><div class="mut" style="font-size:12.5px;overflow:hidden;text-overflow:ellipsis">'+sub+'</div></div><div class="fo" style="margin:0;width:auto;max-width:none;flex:0 0 auto"><div class="btns" style="flex-wrap:nowrap;gap:6px">'+btns+'</div></div></div>'};
   m.innerHTML='<div class="wrap"><div class="dtop"><div><h1>Uploads e export</h1></div></div><div class="card" style="padding:6px 18px 4px">'+
   row('Relatório de endereços',BI?esc(BI.fonte)+' · '+new Date(BI.imp).toLocaleDateString('pt-BR')+' · '+fmt(Object.keys(nc).length)+' códigos':D.items.length?esc(D.fonte||'Base embutida')+' · '+fmt(Object.keys(nc).length)+' códigos':'Nenhuma planilha carregada',upSm('bifile',BI?'Atualizar':'Carregar',1)+(BI?upSm('birm','Remover'):'')).replace('border-top:1px solid var(--line)','border-top:0')+
   row('Medidas dos itens',MDI?esc(MDI.fonte)+' · '+fmt(Object.keys(MDI.med).length)+' códigos':'Nenhuma planilha carregada',upSm('mdfile',MDI?'Atualizar':'Carregar',1)+(MDI?upSm('mdrm','Remover'):''))+
-  row('Catálogo e fotos',CATI?esc(CATI.fonte)+' · '+fmt(Object.keys(CATI.itens).length)+' SKUs · '+fmt(Object.keys(CATF).length)+' fotos':'Planilha do catálogo e .zip das fotos, para a Ficha técnica',upSm('catfile',CATI?'Atualizar catálogo':'Catálogo',1)+(CATI?'<label class="ximp" style="flex:0 0 auto"><input type="file" id="catzip" accept=".zip" multiple hidden><span class="btnlike sec upb">Fotos (.zip)</span></label>'+upSm('catrm','Remover'):''))+
-  row('Exportar','Saldo por item, posição por endereço, endereços e movimentações',upSm('upxl','Baixar Excel'))+'</div></div>';
+  row('Catálogo e fotos',CATI?esc(CATI.fonte)+' · '+fmt(Object.keys(CATI.itens).length)+' SKUs · '+fmt(Object.keys(CATF).length)+' fotos':'Planilha do catálogo e .zip das fotos, ou o pacote .json gerado aqui',upSm('catfile',CATI?'Atualizar catálogo':'Catálogo',1,'.xlsx,.xls,.csv,.json,application/json')+(CATI?'<label class="ximp" style="flex:0 0 auto"><input type="file" id="catzip" accept=".zip" multiple hidden><span class="btnlike sec upb">Fotos (.zip)</span></label>'+upSm('catrm','Remover'):''))+
+  row('Exportar','Excel com saldo, posições, endereços e movimentações'+(CATI?' · pacote .json com catálogo e fotos':''),upSm('upxl','Baixar Excel')+(CATI?upSm('catjs','Baixar .json'):''))+'</div></div>';
   $('bifile').onchange=function(){if(this.files&&this.files[0])biImport(this.files[0])};mdBind();
-  $('catfile').onchange=function(){if(this.files&&this.files[0])catImport(this.files[0])};
+  $('catfile').onchange=function(){var f=this.files&&this.files[0];if(!f)return;if(/\.json$/i.test(f.name)||f.type==='application/json')catJsonImport(f);else catImport(f)};
+  if($('catjs'))$('catjs').onclick=catExport;
   if($('catzip'))$('catzip').onchange=function(){if(this.files&&this.files.length)catFotosImport(this.files)};
   if($('catrm'))$('catrm').onclick=function(){if(!confirm('Remover o catálogo e as fotos deste aparelho?'))return;catRemove().then(function(){location.reload()})};
   if($('birm'))$('birm').onclick=function(){if(!confirm('Remover o relatório de endereços deste aparelho?'))return;try{localStorage.removeItem(BIK)}catch(e){}location.reload()};
@@ -868,6 +869,27 @@ function catFotosImport(files){if(!CATI){toast('Carregue o catálogo antes das f
           return catIdb('foto','readwrite',function(s){return s.put(bl,b)}).then(function(){feitas++;if(feitas%20===0)toast(fmt(feitas)+' fotos guardadas…')})})})},Promise.resolve())})},Promise.resolve());
   seq.then(function(){try{sessionStorage.setItem(BIK+'.msg',fmt(feitas)+' fotos guardadas'+(ign?' · '+fmt(ign)+' fora do catálogo ignoradas':'')+(erro?' · '+fmt(erro)+' não abriram':''))}catch(e){}location.reload()})
     .catch(function(e){toast('Não consegui ler o .zip: '+e.message,1)})}
+// Pacote único (.json): catálogo + fotos em base64, para levar tudo a outro aparelho num arquivo só.
+var CATJ='estoqueMkt.catalogo';
+function catB64(b){return new Promise(function(ok,ko){var r=new FileReader();r.onload=function(){ok(r.result)};r.onerror=function(){ko(r.error)};r.readAsDataURL(b)})}
+function catExport(){if(!CATI){toast('Carregue o catálogo primeiro.',1);return}toast('Montando o pacote…');
+  var ks=Object.keys(CATF).sort(),fotos={};
+  ks.reduce(function(pr,k){return pr.then(function(){return catIdb('foto','readonly',function(s){return s.get(k)}).then(function(b){if(b)return catB64(b).then(function(d){fotos[k]=d})})})},Promise.resolve())
+  .then(function(){var o={tipo:CATJ,v:1,fonte:CATI.fonte,gerado:new Date().toISOString(),skus:Object.keys(CATI.itens).length,nfotos:Object.keys(fotos).length,itens:CATI.itens,fotos:fotos};
+    return baixar('catalogo_fotos_'+hoje()+'.json',new Blob([JSON.stringify(o)],{type:'application/json'}))})
+  .then(function(r){if(r==='ok')toast('Pacote gerado: '+fmt(Object.keys(CATI.itens).length)+' SKUs e '+fmt(Object.keys(fotos).length)+' fotos');else if(r&&r!=='declined')toast(r,1)})
+  .catch(function(e){toast('Não consegui gerar o pacote: '+e.message,1)})}
+function catJsonImport(file){toast('Lendo '+file.name+'…');var rd=new FileReader();
+  rd.onload=function(){var o;try{o=JSON.parse(rd.result)}catch(e){toast('Esse .json não abriu: '+e.message,1);return}
+    if(!o||o.tipo!==CATJ||o.v!==1||!o.itens){toast('Esse .json não é um pacote de catálogo deste app.',1);return}
+    var info={v:1,fonte:o.fonte||file.name,imp:new Date().toISOString(),itens:o.itens},fs=Object.keys(o.fotos||{}),n=0;
+    catRemove().then(function(){return catIdb('kv','readwrite',function(s){return s.put(info,'info')})})
+    .then(function(){return fs.reduce(function(pr,k){return pr.then(function(){var d=String(o.fotos[k]),m=/^data:(image\/[a-z]+);base64,(.*)$/.exec(d);if(!m)return;
+        var bin=atob(m[2]),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+        return catIdb('foto','readwrite',function(s){return s.put(new Blob([u],{type:m[1]}),k)}).then(function(){n++;if(n%40===0)toast(fmt(n)+' fotos guardadas…')})})},Promise.resolve())})
+    .then(function(){try{sessionStorage.setItem(BIK+'.msg','Pacote carregado: '+fmt(Object.keys(o.itens).length)+' SKUs e '+fmt(n)+' fotos')}catch(e){}location.reload()})
+    .catch(function(e){toast('Este navegador não deixou salvar o pacote: '+e.message,1)})};
+  rd.onerror=function(){toast('Não consegui ler o arquivo.',1)};rd.readAsText(file)}
 function catRemove(){return catIdb('kv','readwrite',function(s){return s.clear()}).then(function(){return catIdb('foto','readwrite',function(s){return s.clear()})})}
 catLoad();
 
