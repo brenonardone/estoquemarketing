@@ -51,7 +51,13 @@ const arquivo = path.resolve(process.argv[2] || 'expedicao/index.html');
   const abas = (await page.innerText('.tabs')).replace(/\s+/g, ' ');
   console.log(abas);
   if (!/Contados \(2\)/.test(abas) || !/Perdidos \(1\)/.test(abas)) erros.push('contagens não registradas: ' + abas);
-  if (await page.$('#gm_mk')) erros.push('o modo Marketing não deveria aparecer');
+  // Modo Marketing: a chave troca para a contagem cega de Marketing (tela de importar) e volta.
+  await page.click('#gm_mk');
+  await page.waitForTimeout(500);
+  if (!/Marketing · contagem cega/.test(await page.innerText('#view')) || !(await page.$('#mfile'))) erros.push('modo Marketing não abriu');
+  await page.click('#gm_ex');
+  await page.waitForTimeout(500);
+  if (!/Perdidos \(1\)/.test(await page.innerText('#view'))) erros.push('não voltou para a Expedição com as contagens');
   await browser.close();
   if (erros.length) { console.error('Erros:\n' + erros.join('\n')); process.exit(1); }
   console.log('App da Expedição ok.');

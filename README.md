@@ -25,9 +25,9 @@ App web de página única para controlar o estoque de materiais de marketing de 
 - **Expedição (P.A.):** importa o *Relatório de Posições Ocupadas* do WMS (ou qualquer planilha com Endereço/Alocado, Código e Quantidade) e segue a rua em sequência, separada em lado ímpar e lado par. Cada endereço mostra produto, lote, posição de baixa e quantidade. O conferente marca **Bate** ou **Divergência** e digita o que encontrou. A lista e as contagens ficam salvas só no aparelho, e o resultado sai em Excel. Com **Atualizar planilha**, um relatório mais novo substitui a lista sem perder o que já foi contado: as contagens continuam quando endereço, código, lote e quantidade são os mesmos; itens novos entram como pendentes. **Nova lista (zera)** começa do zero.
 - **Perdidos (Expedição e Marketing):** registra posições que têm material mas não constam na planilha importada (endereço, código, lote, quantidade e observação). Saem numa aba própria do Excel.
 
-### App só da Expedição
+### App dos conferentes
 
-Para os conferentes existe um app separado, só com a contagem de P.A.: **https://brenonardone.github.io/estoquemarketing/expedicao/**. Ele abre direto na contagem, sem as outras telas, e pode ser instalado no celular ("Adicionar à tela inicial"), com ícone próprio e funcionando sem internet depois do primeiro acesso.
+Para os conferentes existe um app separado, só com as contagens guiadas: **https://brenonardone.github.io/estoquemarketing/expedicao/**. Uma chave no topo alterna entre **Expedição (P.A.)** e **Marketing** (cega, por rua, com Perdidos). Ele abre direto na contagem, sem as outras telas, e pode ser instalado no celular ("Adicionar à tela inicial"), com ícone próprio e funcionando sem internet depois do primeiro acesso.
 
 O código da contagem vem do `Marketing_GLP.html`: depois de mexer nele, rode `python3 tools/gerar_expedicao.py` para atualizar `expedicao/index.html`. O GitHub Actions confere isso.
 

@@ -1,5 +1,5 @@
 // Service worker do app da Contagem P.A.: guarda a página e a biblioteca de Excel para abrir sem internet.
-const CACHE = 'contagem-pa-v3';
+const CACHE = 'contagem-pa-v4';
 const LOCAIS = ['./', './index.html', './manifest.webmanifest', './icone-192.png', './icone-512.png', './icone-180.png'];
 const XLSX_URL = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
 
