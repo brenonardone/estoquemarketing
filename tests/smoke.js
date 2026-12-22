@@ -33,9 +33,10 @@ const telas = ['dashboard', 'estoque', 'enderecos', 'ficha', 'protheus', 'teleme
     if (!m) throw new Error('Tela de senha não encontrada no arquivo.');
     await page.goto('file://' + arquivo, { waitUntil: 'load' });
     await page.waitForSelector('#gate input', { timeout: 10000 });
-    await page.fill('#gate input', 'senha-errada');
+    await page.fill('#gate #glog', 'ninguem');
+    await page.fill('#gate #gsen', 'senha-errada');
     await page.click('#gate button');
-    await page.waitForFunction(() => /incorreta/.test(document.querySelector('#gate .ge').textContent), null, { timeout: 15000 });
+    await page.waitForFunction(() => /incorret/.test(document.querySelector('#gate .ge').textContent), null, { timeout: 15000 });
     await page.evaluate(([k, h]) => localStorage.setItem(k, h), [m[1], m[2]]);
   }
   await page.goto('file://' + arquivo, { waitUntil: 'load' });

@@ -12,15 +12,15 @@
 #gate button:hover{background:#b01117}#gate .ge{color:#b42318;font-size:12.5px;min-height:18px}</style>
 <script>
 /* Tela de senha (site estático): afasta quem recebe o link por engano; não é proteção forte. Troque com tools/senha.py. */
-var ACESSO={k:'estoqueMkt.acesso',s:'21dd6e8ef67260c52e217efb',h:'2c961b94734074a990616ac522c807978751529311ea564762bee44b119d62e2',it:200000,t:'Marketing <i>GLP</i>',d:'Acesso restrito à equipe.'};
+var ACESSO={k:'estoqueMkt.acesso',s:'6d9192af1c40d40a5a4ce040',h:'0de05f1f0a1a56023793d7ca68e4161800ea7b6fa150ad078f4b0e48cb6e0487',it:200000,t:'Marketing <i>GLP</i>',d:'Acesso restrito à equipe.'};
 (function(A){var ok=false;try{ok=localStorage.getItem(A.k)===A.h}catch(e){}if(ok)return;document.documentElement.classList.add('trava');
 function hex(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2)}).join('')}
 function der(p){var e=new TextEncoder();return crypto.subtle.importKey('raw',e.encode(p),'PBKDF2',false,['deriveBits']).then(function(k){return crypto.subtle.deriveBits({name:'PBKDF2',salt:e.encode(A.s),iterations:A.it,hash:'SHA-256'},k,256)}).then(hex)}
 function mostra(){if(document.getElementById('gate'))return;var g=document.createElement('div');g.id='gate';
- g.innerHTML='<form><div class="gm">'+A.t+'</div><p>'+A.d+'</p><label for="gsen">Senha</label><input id="gsen" type="password" autocomplete="current-password" autocapitalize="characters" required><div class="ge" role="alert"></div><button type="submit">Entrar</button></form>';
- document.body.appendChild(g);var f=g.querySelector('form'),i=g.querySelector('input'),er=g.querySelector('.ge');i.focus();
+ g.innerHTML='<form><div class="gm">'+A.t+'</div><p>'+A.d+'</p><label for="glog">Login</label><input id="glog" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required><label for="gsen">Senha</label><input id="gsen" type="password" autocomplete="current-password" required><div class="ge" role="alert"></div><button type="submit">Entrar</button></form>';
+ document.body.appendChild(g);var f=g.querySelector('form'),lg=g.querySelector('#glog'),i=g.querySelector('#gsen'),er=g.querySelector('.ge');lg.focus();
  f.onsubmit=function(ev){ev.preventDefault();if(!window.crypto||!crypto.subtle){er.textContent='Abra pelo link https do app.';return}er.textContent='Conferindo…';
-  der(i.value.trim().toUpperCase()).then(function(h){if(h===A.h){try{localStorage.setItem(A.k,h)}catch(e){}g.remove();document.documentElement.classList.remove('trava');window.dispatchEvent(new Event('resize'))}else{er.textContent='Senha incorreta.';i.select()}})}}
+  der(lg.value.trim().toLowerCase()+'\n'+i.value.trim()).then(function(h){if(h===A.h){try{localStorage.setItem(A.k,h)}catch(e){}g.remove();document.documentElement.classList.remove('trava');window.dispatchEvent(new Event('resize'))}else{er.textContent='Login ou senha incorretos.';i.select()}})}}
 if(document.body)mostra();else document.addEventListener('DOMContentLoaded',mostra)})(ACESSO);
 function sairApp(){if(!confirm('Sair deste aparelho? Os dados e contagens continuam salvos.'))return;try{localStorage.removeItem(ACESSO.k)}catch(e){}location.reload()}
 </script>

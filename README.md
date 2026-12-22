@@ -40,9 +40,9 @@ Também gera a **etiqueta 10x10** de cada lote (prévia, impressão e ZPL para i
 - **Chão fora (CF):** vagas `CF01`–`CF33`. Ficam fora da área MKT e não contam na ocupação.
 - **Porta-palete (R, Y):** aparecem no 3D, mas ficam fora da área MKT.
 
-## Senha de entrada
+## Login de entrada
 
-Os dois links abrem numa tela de senha: uma para o app completo e outra para o app da Expedição. O aparelho fica liberado depois da primeira entrada, até tocar em **Sair**. Para trocar a senha, rode `python3 tools/senha.py app "NOVA-SENHA"` (ou `expedicao`), depois `python3 tools/gerar_expedicao.py`, e faça commit. Maiúsculas e minúsculas são iguais.
+Os dois links abrem numa tela de login e senha: um acesso para o app completo e outro para o app da Expedição. O aparelho fica liberado depois da primeira entrada, até tocar em **Sair**. Para trocar, rode `python3 tools/senha.py app LOGIN "SENHA"` (ou `expedicao`), depois `python3 tools/gerar_expedicao.py`, e faça commit. O login ignora maiúsculas e minúsculas; a senha não.
 
 A tela roda só no navegador, porque o site é estático. Ela afasta quem recebe o link por engano, mas não é uma proteção forte. Os dados não ficam no site: planilhas, fotos e contagens ficam só no aparelho de quem carregou.
 
