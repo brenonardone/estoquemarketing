@@ -82,7 +82,12 @@ HTML, CSS e JavaScript puros · three.js (3D) · Python + openpyxl (build) · ZP
 
 ## Visual
 
-Fontes Inter (texto), Oswald (títulos e números) e JetBrains Mono (rótulos). Cores vermelho `#E60000` e vinho `#7A1414` sobre fundo claro.
+Design system próprio, definido em tokens CSS no início do app (bloco "Design system · Marketing GLP"):
+
+- **Tipografia:** Inter para interface e títulos, JetBrains Mono para códigos, endereços e quantidades.
+- **Cores:** fundo neutro quente `#F5F4F2`, tinta `#1B1918`, navegação grafite `#18191B`. O vermelho da marca `#D2151B` aparece só em ação principal, item ativo e alerta. Verde `#1E7A4E` para "bateu", vermelho escuro `#B42318` para divergência.
+- **Forma:** painéis com borda fina e raio de 6 a 8 px, sem degradês, sem vidro e sem sombras decorativas. Abas com sublinhado, foco visível em todos os controles.
+- O app de Expedição usa os mesmos tokens.
 
 ## Autor
 
