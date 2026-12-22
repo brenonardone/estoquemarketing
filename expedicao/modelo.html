@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="icone-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
 <style>
 :root{--red:#e60000;--maroon:#7a1414;--green:#1B8A5A;--ink:#221a16;--ink-soft:#6b5f58;--red-soft:#fbdada;--bg:#f7f7f7;--surface:#fff;--surface2:#eeeeee;--line:#e0dcd9;--fg:var(--ink);--muted:var(--ink-soft);--accent:var(--red);--ok:#1B8A5A;--warn:#B7791F;--crit:#b91c1c;
 --side-bg:#3a0c0c;--side-fg:#fdf1f0;--side-mut:#dcb4b0;--side-line:rgba(255,255,255,.12);--side-acc:#fff;
@@ -113,6 +113,141 @@ button.no{background:linear-gradient(115deg,#ff2d1f,#e60000 50%,#a80d0d);border-
 .fo .pf input{font:18px var(--f-ui);letter-spacing:0;text-transform:none;color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:50px;background:var(--surface);width:100%}
 .fo .pf .dados label{border:0;padding:0;background:transparent}
 .inst{border:1px dashed var(--line);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--muted);background:rgba(255,255,255,.7)}
+/* ================= Design system · Marketing GLP =================
+   Ferramenta de operação de armazém: papel neutro, tinta escura, vermelho da marca só como acento
+   (ação principal, item ativo, alerta). Uma família para texto (Inter) e uma para dados (JetBrains Mono).
+   Tudo abaixo usa os tokens; os valores soltos das camadas anteriores ficam neutralizados aqui. */
+:root{
+  /* cor: estrutura */
+  --bg:#f5f4f2;--surface:#ffffff;--surface2:#f0eeeb;--surface3:#e8e5e1;--panel-bg:#f0eeeb;
+  --line:#e3e0db;--line-strong:#cfcac3;--hatch:#e3e0db;
+  --ink:#1b1918;--ink-soft:#6b655f;--ink-faint:#9a948d;--fg:var(--ink);--muted:var(--ink-soft);
+  /* cor: marca e semântica */
+  --red:#d2151b;--accent:#d2151b;--accent-hover:#b01117;--accent-soft:#fbeceb;--accent-ink:#ffffff;--red-soft:#fbeceb;--maroon:#7a1414;
+  --ok:#1e7a4e;--ok-soft:#e8f3ed;--green:#1e7a4e;--warn:#a5670b;--warn-soft:#fbf2e2;--crit:#b42318;--info:#5a6b7b;
+  /* navegação */
+  --side-bg:#18191b;--side-fg:#e9e7e4;--side-mut:#8e8a85;--side-line:rgba(255,255,255,.07);--side-acc:#ffffff;
+  /* tipografia */
+  --f-ui:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--f-head:var(--f-ui);--f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  --t-xs:11px;--t-sm:12.5px;--t-md:13.5px;--t-lg:15px;--t-h2:17px;--t-h1:21px;--t-kpi:24px;
+  /* forma */
+  --r-sm:4px;--r:6px;--r-lg:8px;--sh-1:0 1px 2px rgba(24,22,20,.05);--sh-pop:0 12px 32px rgba(24,22,20,.16);
+  --focus:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent);--h-ctl:34px;--ease:cubic-bezier(.2,.7,.2,1);
+}
+body{background:var(--bg)!important;font-size:var(--t-md);-webkit-font-smoothing:antialiased;font-feature-settings:"cv11","ss01"}
+body::before,body::after{display:none!important}
+::selection{background:var(--accent-soft)}
+
+/* navegação lateral */
+.side{background:var(--side-bg)!important;box-shadow:none!important;border-right:1px solid #000;gap:14px}
+.brand b{font:650 14px/1 var(--f-ui)!important;letter-spacing:.08em!important;text-transform:uppercase;color:#fff}
+.brand b i{color:var(--accent)!important;font-style:normal}
+.nav{gap:1px}
+.nav a{font:500 13.5px var(--f-ui)!important;color:var(--side-fg)!important;opacity:.82;border-radius:var(--r-sm)!important;border-left:2px solid transparent!important;padding:7px 10px!important;background:none!important;box-shadow:none!important;transition:background .12s var(--ease),opacity .12s}
+.nav a:hover{opacity:1;background:var(--side-line)!important}
+.nav a.on{opacity:1;color:#fff!important;background:rgba(255,255,255,.08)!important;border-left-color:var(--accent)!important}
+.nav a.home{border:1px solid rgba(255,255,255,.14)!important;justify-content:flex-start;margin-bottom:6px}
+@media (max-width:820px){.side{background:var(--side-bg)!important}}
+
+/* títulos e texto */
+.head h1,.dtop h1,.cgtop h1{font:600 var(--t-h1)/1.25 var(--f-ui)!important;letter-spacing:-.012em!important;text-transform:none!important;color:var(--ink)!important}
+.head p,.dtop p,.cgtop p{font-size:var(--t-md);color:var(--muted);margin-top:4px;max-width:72ch}
+.card h2,.dsec{font:600 var(--t-sm) var(--f-ui)!important;letter-spacing:0!important;text-transform:none!important;color:var(--ink)!important}
+.card h2 .sp{color:var(--muted)}
+.kpi span,.dk span,.mini span,label.f,.fo small.l,.fo .pf label{font:500 var(--t-xs)/1.35 var(--f-ui)!important;letter-spacing:.02em!important;text-transform:none!important;color:var(--muted)!important}
+th{font:600 var(--t-xs) var(--f-ui)!important;letter-spacing:.04em!important;color:var(--muted)!important;background:var(--surface2)!important}
+td{font-size:var(--t-md)}
+.mono,code,td.mono{font-family:var(--f-mono)}
+
+/* superfícies: painel com borda fina, sem vidro, sem fio colorido */
+.card,.kpi,.dk,.dal,.tbl,.ftr,.ftdraw,.cgit,.mini div,.fo .card1,.fo .dados div,.fo .qtd,.gmodo,.v3host,.donut{background:var(--surface)!important;border:1px solid var(--line)!important;border-radius:var(--r-lg)!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.card:hover,.kpi:hover,.dk:hover{transform:none!important;box-shadow:none!important}
+.kpi::before,.kpi::after,.dk::before,.card::before{display:none!important}
+.kpi b,.dk b,.dal b,.mini b,.att b{font:600 var(--t-kpi)/1.1 var(--f-ui)!important;font-variant-numeric:tabular-nums;letter-spacing:-.015em!important;color:var(--ink)!important}
+.dk{padding:14px 16px!important;gap:12px!important}
+.dk>i{width:30px!important;height:30px!important;border-radius:var(--r)!important;background:var(--surface2)!important;color:var(--ink-soft)!important}
+.dal{transition:border-color .12s var(--ease)}.dal:hover{border-color:var(--line-strong)!important;transform:none!important}
+.kpi.hot b,.dk.hot b{color:var(--accent)!important}
+
+/* abas: sublinhado, sem pílula */
+.tabs{background:transparent!important;box-shadow:none!important;border-radius:0!important;padding:0!important;gap:0 4px!important;border-bottom:1px solid var(--line)!important}
+.tabs button{background:transparent!important;border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;box-shadow:none!important;color:var(--muted)!important;font:500 var(--t-md) var(--f-ui)!important;padding:8px 10px!important;margin-bottom:-1px;transition:color .12s}
+.tabs button:hover{color:var(--ink)!important}
+.tabs button[aria-pressed="true"]{color:var(--ink)!important;border-bottom-color:var(--accent)!important;font-weight:600!important}
+
+/* controles */
+button,.btn{font:500 var(--t-md) var(--f-ui);border-radius:var(--r)!important;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);box-shadow:none!important;text-transform:none!important;letter-spacing:0!important;transition:background .12s var(--ease),border-color .12s,color .12s,transform .06s}
+button:hover:not(:disabled),.btn:hover{background:var(--surface2)}
+button:active:not(:disabled){transform:translateY(1px)}
+button:focus-visible,.btn:focus-visible,a:focus-visible{outline:none;box-shadow:var(--focus)!important}
+button.pri,.fo .btnlike,.fo .btnlike.pri{background:var(--accent)!important;border-color:var(--accent)!important;color:#fff!important;box-shadow:none!important;text-transform:none!important;letter-spacing:0!important;font-weight:600!important}
+button.pri:hover:not(:disabled),.fo .btnlike:hover{background:var(--accent-hover)!important;border-color:var(--accent-hover)!important}
+.fo .btnlike.sec{background:var(--surface)!important;color:var(--ink)!important;border:1px solid var(--line-strong)!important;font-weight:500!important}
+.fo .btnlike.sec:hover{background:var(--surface2)!important}
+button.ghost{background:transparent;border-color:transparent}button.ghost:hover:not(:disabled){background:var(--surface2)}
+button.dan,.fo button.dan{color:var(--crit)!important;border-color:color-mix(in srgb,var(--crit) 40%,transparent)!important;background:transparent!important}
+.fo button.go{background:var(--ok)!important;border-color:var(--ok)!important;color:#fff!important}
+.fo button.no{background:var(--crit)!important;border-color:var(--crit)!important;color:#fff!important}
+button:disabled{opacity:.45;cursor:not-allowed}
+input,select,textarea{border-radius:var(--r)!important;background:var(--surface)!important;border:1px solid var(--line-strong)!important;color:var(--ink);transition:border-color .12s,box-shadow .12s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)!important;box-shadow:var(--focus)}
+input::placeholder{color:var(--ink-faint)}
+
+/* barras e indicadores: cor chapada */
+.hbar .tr{height:8px!important;border:0!important;border-radius:2px!important;background:var(--surface2)!important}
+.hbar .tr i,.rua .st2 i,.mb s,.ac i{background:var(--accent)!important;background-image:none!important;border-radius:2px!important;box-shadow:none!important}
+.hbar .tr i.b{background:var(--ink-soft)!important}.hbar .tr i.gr{background:var(--ok)!important}
+.rua .st2,.mb{border-radius:2px!important}
+.pill,.st{border-radius:var(--r-sm)!important;font:600 10.5px var(--f-ui)!important;letter-spacing:.03em!important}
+.cell.oc{background:var(--surface)!important}
+
+/* faixas, gaveta, avisos */
+.sbar{background:var(--ink)!important;border-radius:var(--r-lg)!important;font:600 var(--t-md) var(--f-ui)!important;text-transform:none!important;letter-spacing:0!important;box-shadow:none!important}
+.sbar .tag{border-radius:var(--r-sm)!important;font:500 var(--t-xs) var(--f-ui)!important;letter-spacing:0!important}
+#drawer{border-radius:0!important;background:var(--surface)!important;box-shadow:var(--sh-pop)!important}
+#drawer .dh{background:var(--ink)!important;border-radius:0!important}
+@media (max-width:820px){#drawer,#drawer .dh{border-radius:var(--r-lg) var(--r-lg) 0 0!important}}
+#toast{background:var(--ink)!important;border-radius:var(--r)!important;box-shadow:var(--sh-pop)!important;font:500 var(--t-sm) var(--f-ui)!important}
+.banner,.pxav{border-radius:var(--r)!important}
+.ov,#tip3{border-radius:var(--r)!important}
+
+/* ficha técnica */
+.fth code{background:var(--ink)!important;border-radius:var(--r-sm)!important;font:600 var(--t-sm) var(--f-mono)!important}
+.fth h3{font:600 var(--t-h2)/1.3 var(--f-ui)!important}
+.ftr.on{border-color:var(--accent)!important;box-shadow:inset 2px 0 0 var(--accent)!important}
+.ftr u,.hm b,.rua b,.donut .lg2 b,.cgt b,.ftnone b{font-family:var(--f-ui)!important;color:var(--ink)!important}
+.ftnone,.ftno{border-radius:var(--r)!important}
+
+/* contagem guiada: tela de chão, números grandes porque são lidos em pé */
+.fo .card1{padding:20px!important;gap:16px!important}
+.fo .card1.ok{border-color:var(--ok)!important;background:var(--ok-soft)!important}
+.fo .card1.nok{border-color:var(--crit)!important;background:var(--accent-soft)!important}
+.fo .end{font:600 36px/1.05 var(--f-mono)!important;letter-spacing:-.02em;color:var(--ink)!important}
+.fo .prod{border:0!important;border-left:2px solid var(--accent)!important;border-radius:0!important;background:transparent!important;padding:2px 0 2px 12px!important}
+.fo .prod b{font:600 17px var(--f-mono)!important;color:var(--accent)!important}
+.fo .prod span{font-size:15px!important;font-weight:500!important}
+.fo .dados b,.fo .qtd b{font-family:var(--f-ui)!important;font-weight:600!important;color:var(--ink)!important}
+.fo .dados b{font-size:clamp(16px,5vw,21px)!important;font-variant-numeric:tabular-nums}
+.fo .msg,.fo .fim h2{font-family:var(--f-ui)!important;font-weight:600!important}
+.fo input.q{font:600 30px var(--f-mono)!important;border-width:1px!important;border-radius:var(--r-lg)!important}
+.fo .btns button,.fo .btns .btnlike{border-radius:var(--r-lg)!important;font-size:15px!important}
+.fo .bar{height:4px!important;border-radius:2px!important}
+.gmodo button{font:500 var(--t-md) var(--f-ui)!important;color:var(--muted)!important;transition:background .12s,color .12s}
+.gmodo button[aria-pressed="true"]{background:var(--ink)!important;color:#fff!important}
+
+/* inventário cego */
+.cgt{border-radius:var(--r)!important;box-shadow:none!important}
+.cgadd{border-radius:var(--r)!important}
+
+/* uploads: botões pequenos e alinhados; exportar é ação, remover é secundária */
+.upb{font:500 var(--t-sm) var(--f-ui)!important;min-height:32px!important}
+#upxl{border:1px solid var(--line-strong)!important;background:var(--surface)!important}
+#birm,#mdrm{color:var(--muted)!important}#birm:hover,#mdrm:hover{color:var(--crit)!important;background:transparent!important}
+.fo input.q::placeholder{font:500 17px var(--f-ui);letter-spacing:0}
+/* sobreposições do 3D: rótulo neutro */
+.ov h4{color:var(--ov-fg)!important;opacity:.62;font:600 var(--t-xs) var(--f-ui)!important;letter-spacing:.02em!important;text-transform:none!important}
+/* movimento reduzido */
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head>
 <body>
 <!-- Gerado por tools/gerar_expedicao.py a partir de Marketing_GLP.html: não edite o código da contagem aqui. -->
