@@ -10,6 +10,31 @@
 <meta name="apple-mobile-web-app-title" content="Contagem P.A.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icone-192.png">
+<style>html.trava body>*{visibility:hidden!important}html.trava #gate{visibility:visible!important}
+#gate{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:#f5f4f2;font:400 13.5px/1.5 Inter,system-ui,-apple-system,sans-serif;color:#1b1918}
+#gate form{width:min(320px,calc(100vw - 40px));display:flex;flex-direction:column;gap:10px}
+#gate .gm{font:650 14px/1 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}#gate .gm i{color:#d2151b;font-style:normal}
+#gate p{margin:0 0 8px;color:#6b655f;font-size:12.5px}
+#gate label{font:500 11px Inter,system-ui,sans-serif;color:#6b655f;letter-spacing:.02em}
+#gate input{height:42px;border:1px solid #cfcac3;border-radius:6px;padding:0 12px;font:500 15px "JetBrains Mono",ui-monospace,monospace;background:#fff;color:#1b1918}
+#gate input:focus{outline:none;border-color:#d2151b;box-shadow:0 0 0 3px rgba(210,21,27,.18)}
+#gate button{height:42px;border:1px solid #d2151b;background:#d2151b;color:#fff;border-radius:6px;font:600 14px Inter,system-ui,sans-serif;cursor:pointer;transition:background .12s}
+#gate button:hover{background:#b01117}#gate .ge{color:#b42318;font-size:12.5px;min-height:18px}</style>
+<script>
+/* Tela de senha (site estático): afasta quem recebe o link por engano; não é proteção forte. Troque com tools/senha.py. */
+var ACESSO={k:'estoqueMkt.acessoPA',s:'beed1ce96d508c6ca04b91c0',h:'e2d0fd8ba8a61520df58ad97e5af519ad452b0c9b420f3bd2bf874ec9e8f7a1e',it:200000,t:'P.A. <i>GLP</i>',d:'Acesso restrito à equipe.'};
+(function(A){var ok=false;try{ok=localStorage.getItem(A.k)===A.h}catch(e){}if(ok)return;document.documentElement.classList.add('trava');
+function hex(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2)}).join('')}
+function der(p){var e=new TextEncoder();return crypto.subtle.importKey('raw',e.encode(p),'PBKDF2',false,['deriveBits']).then(function(k){return crypto.subtle.deriveBits({name:'PBKDF2',salt:e.encode(A.s),iterations:A.it,hash:'SHA-256'},k,256)}).then(hex)}
+function mostra(){if(document.getElementById('gate'))return;var g=document.createElement('div');g.id='gate';
+ g.innerHTML='<form><div class="gm">'+A.t+'</div><p>'+A.d+'</p><label for="gsen">Senha</label><input id="gsen" type="password" autocomplete="current-password" autocapitalize="characters" required><div class="ge" role="alert"></div><button type="submit">Entrar</button></form>';
+ document.body.appendChild(g);var f=g.querySelector('form'),i=g.querySelector('input'),er=g.querySelector('.ge');i.focus();
+ f.onsubmit=function(ev){ev.preventDefault();if(!window.crypto||!crypto.subtle){er.textContent='Abra pelo link https do app.';return}er.textContent='Conferindo…';
+  der(i.value.trim().toUpperCase()).then(function(h){if(h===A.h){try{localStorage.setItem(A.k,h)}catch(e){}g.remove();document.documentElement.classList.remove('trava');window.dispatchEvent(new Event('resize'))}else{er.textContent='Senha incorreta.';i.select()}})}}
+if(document.body)mostra();else document.addEventListener('DOMContentLoaded',mostra)})(ACESSO);
+function sairApp(){if(!confirm('Sair deste aparelho? Os dados e contagens continuam salvos.'))return;try{localStorage.removeItem(ACESSO.k)}catch(e){}location.reload()}
+</script>
+
 <link rel="apple-touch-icon" href="icone-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -254,7 +279,7 @@ input::placeholder{color:var(--ink-faint)}
 <div class="app">
  <nav class="side" aria-label="Menu">
   <a class="brand" href="./"><b>P.A. <i>GLP</i></b><span>Inventário · Expedição</span></a>
-  <div class="nav"><a href="./">Contagem guiada</a></div>
+  <div class="nav"><a href="./">Contagem guiada</a><a href="#" onclick="sairApp();return false">Sair</a></div>
  </nav>
  <main id="view"></main>
 </div>
