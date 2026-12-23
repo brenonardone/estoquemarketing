@@ -2111,7 +2111,13 @@ function mSt(x){var r=MS.r[x.id];if(!r||r.c1==null)return null;if(r.c1===x.q)ret
 function mFeito(x){var s=mSt(x);return s==='ok'||s==='div'}
 function mPend(){return MS.itens.filter(function(x){return !mFeito(x)})}
 function mRuas(){var o={};MS.itens.forEach(function(x){o[x.r]=1});return Object.keys(o).sort(function(a,b){return (a==='Outros')-(b==='Outros')||(a<b?-1:a>b?1:0)})}
-function mDaRua(r){return MS.itens.filter(function(x){return x.r===r}).sort(function(a,b){return a.a<b.a?-1:a.a>b.a?1:(a.c<b.c?-1:a.c>b.c?1:0)})}
+var MALE_N=50,MALE=/[?&](sorteio|aleatori[ao])\b/i.test(location.search);// link ?sorteio abre o sorteio direto
+function mRn(r){return r==='__ale'?'Sorteio':'Rua '+r}
+function mSortear(){var pend={},as=[];MS.itens.forEach(function(x){if(!mFeito(x)&&!pend[x.a]){pend[x.a]=1;as.push(x.a)}});
+  for(var i=as.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=as[i];as[i]=as[j];as[j]=t}as=as.slice(0,MALE_N);var o={};as.forEach(function(a,k){o[a]=k});
+  MS.ale=MS.itens.filter(function(x){return o[x.a]!=null}).sort(function(a,b){return o[a.a]-o[b.a]||(a.c<b.c?-1:a.c>b.c?1:0)}).map(function(x){return x.id});
+  MS.aleN=as.length;MS.aleT=new Date().toISOString();MS.cur.__ale=0;MS.rua='__ale';mSave();return as.length}
+function mDaRua(r){if(r==='__ale')return (MS.ale||[]).map(function(id){return MS.itens[id]}).filter(Boolean);return MS.itens.filter(function(x){return x.r===r}).sort(function(a,b){return a.a<b.a?-1:a.a>b.a?1:(a.c<b.c?-1:a.c>b.c?1:0)})}
 function mCnt(a){var ok=0,dv=0;a.forEach(function(x){var s=mSt(x);if(s==='ok')ok++;else if(s==='div')dv++});return {t:a.length,ok:ok,dv:dv,d:ok+dv,p:a.length-ok-dv}}
 function mPick(a,from){for(var i=Math.max(0,from);i<a.length;i++)if(!mFeito(a[i]))return i;for(var j=0;j<Math.min(from,a.length);j++)if(!mFeito(a[j]))return j;return -1}
 function mCur(r,a){var c=MS.cur[r];if(c==null||c>=a.length||(c>=0&&mFeito(a[c])&&!MF.fl&&MF.ver!==r+':'+c))c=MS.cur[r]=mPick(a,c!=null&&c>=0?c:0);if(c<0&&mCnt(a).p)c=MS.cur[r]=mPick(a,0);return c}
@@ -2130,7 +2136,8 @@ function mNovo(fonte,it,modo,sem){it.sort(function(x,y){return x.r<y.r?-1:x.r>y.
   if(old){var km={};old.itens.forEach(function(x){km[x.a+'|'+x.c]=x.id});var usados={};
     it.forEach(function(x){var oid=km[x.a+'|'+x.c];if(oid!=null&&old.r[oid]&&!usados[oid]&&old.itens[oid].q===x.q){nr[x.id]=old.r[oid];usados[oid]=1;kept++}});
     saiu=Object.keys(old.r).filter(function(k){return !usados[k]}).length}
-  MS={v:1,fonte:fonte,imp:new Date().toISOString(),itens:it,r:nr,cur:{},rua:old&&old.rua||it[0].r,perd:old?(old.perd||[]):[],user:(MS&&MS.user)||cgUser()};mSave();MF={fl:null,tab:'c',q:'',ver:null};
+  var ale=null,aleN=0;if(old&&old.ale&&old.ale.length){var ao={},n0=0;old.ale.forEach(function(id){var x=old.itens[id];if(x&&ao[x.a]==null)ao[x.a]=n0++});ale=it.filter(function(x){return ao[x.a]!=null}).sort(function(a,b){return ao[a.a]-ao[b.a]||(a.c<b.c?-1:a.c>b.c?1:0)}).map(function(x){return x.id});aleN=n0}
+  MS={v:1,fonte:fonte,imp:new Date().toISOString(),itens:it,r:nr,cur:{},ale:ale,aleN:aleN,aleT:old&&old.aleT,rua:old&&old.rua||it[0].r,perd:old?(old.perd||[]):[],user:(MS&&MS.user)||cgUser()};mSave();MF={fl:null,tab:'c',q:'',ver:null};
   toast(old?'Planilha atualizada: '+fmt(it.length)+' itens · '+fmt(kept)+' contagens mantidas'+(saiu?' · '+fmt(saiu)+' contados voltaram a pendente ou saíram (saldo mudou ou não estão mais na planilha)':''):fmt(it.length)+' itens carregados'+(sem?' · '+fmt(sem)+' linhas incompletas ignoradas':''))}
 function mUsarBase(m){var it=[];cgAdrs().forEach(function(a){cgItens(a.c).forEach(function(i){it.push({a:a.c,w:lab(a.c),r:mRua(a.c),c:i.c,d:pd(i.c),q:i.q})})});
   if(!it.length){toast('A base do app não tem itens.',1);return}mNovo('base do app ('+(D.fonte||'planilha embutida')+')',it,'');vGuiada(m)}
@@ -2147,20 +2154,21 @@ function mImport(file,m,modo){if(!window.XLSX){toast('Excel indisponível: o app
   rd.readAsArrayBuffer(file)}
 var MK={S:function(){return MS},save:function(){return mSave()},rod:function(){return mRodape()},bind:function(m){mBindTabs(m)},xl:function(){mXlsx()},oq:'material',ex:'Ex.: A0101 ou W05',obs:'Ex.: caixa sem etiqueta, avariado'};
 function mBindTabs(m){Array.prototype.forEach.call(m.querySelectorAll('.tabs button[data-mt]'),function(b){b.onclick=function(){MF.tab=b.getAttribute('data-mt');MF.fl=null;MF.ver=null;vGuiada(m)}});
-  var s=$('mrua');if(s)s.onchange=function(){MS.rua=this.value;MF.fl=null;MF.ver=null;MF.tab='c';mSave();vGuiada(m)}}
-function vMk(m){var ruas=mRuas();if(ruas.indexOf(MS.rua)<0)MS.rua=ruas[0];var rua=MS.rua,A=mDaRua(rua),cr=mCnt(A),ct=mCnt(MS.itens);
+  var s=$('mrua');if(s)s.onchange=function(){MS.rua=this.value;if(MS.rua==='__ale'&&!(MS.ale&&MS.ale.length))mSortear();MF.fl=null;MF.ver=null;MF.tab='c';mSave();vGuiada(m)}}
+function vMk(m){var ruas=mRuas();if(MALE){MALE=false;MS.rua='__ale';if(!(MS.ale&&MS.ale.length)||!mCnt(mDaRua('__ale')).p)mSortear();MF.tab='c'}if(MS.rua!=='__ale'&&ruas.indexOf(MS.rua)<0)MS.rua=ruas[0];var rua=MS.rua,A=mDaRua(rua),cr=mCnt(A),ct=mCnt(MS.itens);
   var h='<div class="wrap">'+banner()+'<div class="fo">'+gModo()+
-   (ruas.length>1?'<div class="top"><label class="pg">Rua <select id="mrua">'+ruas.map(function(r){var p=mCnt(mDaRua(r)).p;return '<option value="'+esc(r)+'"'+(r===rua?' selected':'')+'>'+esc(r)+(p?' · '+fmt(p)+' pendentes':' · ✓')+'</option>'}).join('')+'</select></label></div>':'')+
-   '<div class="tabs"><button data-mt="c" aria-pressed="'+(MF.tab==='c')+'">Rua '+esc(rua)+' ('+cr.d+'/'+cr.t+')</button><button data-mt="l" aria-pressed="'+(MF.tab==='l')+'">Contados ('+fmt(ct.d)+')</button><button data-mt="x" aria-pressed="'+(MF.tab==='x')+'">Perdidos ('+fmt(MS.perd.length)+')</button></div>';
+   '<div class="top"><label class="pg" style="min-width:0;max-width:100%">Rua <select id="mrua" style="min-width:0;max-width:calc(100vw - 96px)"><option value="__ale"'+(rua==='__ale'?' selected':'')+'>Sorteio ('+MALE_N+' end.)'+(MS.ale&&MS.ale.length?' · '+fmt(mCnt(mDaRua('__ale')).p)+' pendentes':'')+'</option>'+ruas.map(function(r){var p=mCnt(mDaRua(r)).p;return '<option value="'+esc(r)+'"'+(r===rua?' selected':'')+'>'+esc(r)+(p?' · '+fmt(p)+' pendentes':' · ✓')+'</option>'}).join('')+'</select></label></div>'+
+   '<div class="tabs"><button data-mt="c" aria-pressed="'+(MF.tab==='c')+'">'+esc(mRn(rua))+' ('+cr.d+'/'+cr.t+')</button><button data-mt="l" aria-pressed="'+(MF.tab==='l')+'">Contados ('+fmt(ct.d)+')</button><button data-mt="x" aria-pressed="'+(MF.tab==='x')+'">Perdidos ('+fmt(MS.perd.length)+')</button></div>';
   if(MF.tab==='l'){mLista(m,h,ct);return}
   if(MF.tab==='x'){gPerd(m,h,MK);return}
   var idx=mCur(rua,A),pc=cr.t?cr.d/cr.t*100:0;
-  h+='<div class="top"><input id="mu" placeholder="Nome do conferente" aria-label="Nome do conferente" value="'+esc(MS.user||'')+'"><span class="pg">Rua '+esc(rua)+' · '+fmt(cr.d)+' / '+fmt(cr.t)+' contados</span></div><div class="bar"><i style="width:'+pc+'%"></i></div>';
-  if(idx<0){var prox=null;for(var i=0;i<ruas.length;i++){var r2=ruas[(ruas.indexOf(rua)+1+i)%ruas.length];if(r2!==rua&&mCnt(mDaRua(r2)).p){prox=r2;break}}
+  h+='<div class="top"><input id="mu" placeholder="Nome do conferente" aria-label="Nome do conferente" value="'+esc(MS.user||'')+'"><span class="pg">'+esc(mRn(rua))+(rua==='__ale'?' de '+fmt(MS.aleN||0)+' endereços':'')+' · '+fmt(cr.d)+' / '+fmt(cr.t)+' itens</span></div><div class="bar"><i style="width:'+pc+'%"></i></div>';
+  if(idx<0&&rua==='__ale'){var np=mPend().length;h+='<div class="card1 ok fim"><h2>✓ Sorteio concluído</h2><p>'+fmt(MS.aleN||0)+' endereços · '+fmt(cr.ok)+' itens bateram · '+fmt(cr.dv)+' com divergência.</p><div class="btns">'+(np?'<button class="pri" id="male">Sortear mais '+MALE_N+' endereços</button>':'')+'<button class="pri" id="mxl">Baixar Excel</button></div></div>'}
+  else if(idx<0){var prox=null;for(var i=0;i<ruas.length;i++){var r2=ruas[(ruas.indexOf(rua)+1+i)%ruas.length];if(r2!==rua&&mCnt(mDaRua(r2)).p){prox=r2;break}}
     h+='<div class="card1 ok fim"><h2>✓ Rua '+esc(rua)+' concluída</h2><p>'+fmt(cr.ok)+' bateram · '+fmt(cr.dv)+' com divergência.</p><div class="btns">'+(prox?'<button class="pri" id="mgo">Ir para a rua '+esc(prox)+' ('+fmt(mCnt(mDaRua(prox)).p)+' pendentes)</button>':'')+'<button class="pri" id="mxl">Baixar Excel</button></div></div>'}
   else{var x=A[idx],st=mSt(x),rec=st==='rec'&&!MF.fl,busy=!!MF.fl,feito=!busy&&mFeito(x),cls=busy?MF.fl.c:(feito?(st==='ok'?'ok':'nok'):''),nome=x.w||x.a,r=MS.r[x.id]||{};
     var msg=busy?MF.fl.t:(feito?(st==='ok'?'✓ Bateu':'✗ Divergência · contado '+fmt(r.c2!=null?r.c2:r.c1)):(rec?'✗ Não bateu. Conte de novo com calma.':''));
-    h+='<div class="card1 '+cls+'"><div><small class="l">Endereço</small><div class="end">'+esc(nome)+'</div><div class="cghi">'+(nome!==x.a?esc(x.a)+' · ':'')+'Rua '+esc(rua)+' · item '+fmt(idx+1)+' de '+fmt(A.length)+'</div></div>'+
+    h+='<div class="card1 '+cls+'"><div><small class="l">Endereço</small><div class="end">'+esc(nome)+'</div><div class="cghi">'+(nome!==x.a?esc(x.a)+' · ':'')+(rua==='__ale'?'Sorteio · rua '+esc(x.r):'Rua '+esc(rua))+' · item '+fmt(idx+1)+' de '+fmt(A.length)+'</div></div>'+
      '<div class="prod"><small class="l">Produto</small><b>'+esc(x.c)+'</b><span>'+esc(x.d)+'</span></div>'+
      (msg?'<div class="msg" style="color:'+(cls==='ok'?'var(--ok)':'var(--red)')+'">'+msg+'</div>':'')+
      '<input class="q" id="mq" inputmode="numeric" pattern="[0-9]*" placeholder="'+(rec?'2ª contagem':feito?'Contar de novo':'Quantidade contada')+'" aria-label="Quantidade contada"'+(busy?' disabled':'')+'>'+
@@ -2169,7 +2177,7 @@ function vMk(m){var ruas=mRuas();if(ruas.indexOf(MS.rua)<0)MS.rua=ruas[0];var ru
   h+='<div class="btns">'+mImpHtml('Atualizar planilha','atu',1)+'</div>'+mRodape()+'</div></div>';
   m.innerHTML=h;mBindTabs(m);mBindImp(m);
   if($('mu'))$('mu').onchange=function(){MS.user=this.value.trim();mSave()};
-  if($('mxl'))$('mxl').onclick=mXlsx;if($('mgo'))$('mgo').onclick=function(){MS.rua=prox;mSave();vGuiada(m)};
+  if($('male'))$('male').onclick=function(){mSortear();MF.ver=null;vGuiada(m)};if($('mxl'))$('mxl').onclick=mXlsx;if($('mgo'))$('mgo').onclick=function(){MS.rua=prox;mSave();vGuiada(m)};
   if(idx<0)return;
   var q=$('mq');if(!MF.fl){q.focus();q.onkeydown=function(e){if(e.key==='Enter')mConf()};$('mok').onclick=mConf}
   $('mpv').onclick=function(){MS.cur[rua]=idx-1;MF.ver=rua+':'+(idx-1);mSave();vGuiada(m)};
@@ -2198,6 +2206,9 @@ function mXlsx(){if(!window.XLSX){toast('Excel indisponível',1);return}
   mRuas().forEach(function(rr){mDaRua(rr).forEach(function(x){var r=MS.r[x.id]||{},f=r.c2!=null?r.c2:r.c1;rows.push([x.r,x.a,x.w,x.c,x.d,x.q,r.c1==null?'':r.c1,r.c2==null?'':r.c2,f==null?'':f,f==null?'':f-x.q,mSit(x),r.by||'',(r.t2||r.t1)?new Date(r.t2||r.t1).toLocaleString('pt-BR'):''])})});
   var ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=[6,10,15,10,46,9,11,11,9,10,14,16,18].map(function(w){return {wch:w}});
   var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Inventário marketing');
+  if(MS.ale&&MS.ale.length){var sr=[['Ordem','Rua','Endereço','WMS','Código','Descrição','Sistema','1ª contagem','2ª contagem','Final','Diferença','Situação','Conferente','Data/hora']];
+    mDaRua('__ale').forEach(function(x,k){var r=MS.r[x.id]||{},f=r.c2!=null?r.c2:r.c1;sr.push([k+1,x.r,x.a,x.w,x.c,x.d,x.q,r.c1==null?'':r.c1,r.c2==null?'':r.c2,f==null?'':f,f==null?'':f-x.q,mSit(x),r.by||'',(r.t2||r.t1)?new Date(r.t2||r.t1).toLocaleString('pt-BR'):''])});
+    var wa=XLSX.utils.aoa_to_sheet(sr);wa['!cols']=[6,6,10,15,10,46,9,11,11,9,10,14,16,18].map(function(w){return {wch:w}});XLSX.utils.book_append_sheet(wb,wa,'Sorteio')}
   var pr=[['Endereço','Código','Descrição','Lote','Quantidade','Observação','Conferente','Data/hora']].concat(MS.perd.map(function(x){return [x.a,x.c,x.d,x.l,x.q,x.o,x.by,new Date(x.t).toLocaleString('pt-BR')]}));
   var wp=XLSX.utils.aoa_to_sheet(pr);wp['!cols']=[10,12,46,14,11,30,16,18].map(function(w){return {wch:w}});XLSX.utils.book_append_sheet(wb,wp,'Perdidos');
   gBaixar('inventario_marketing_'+gData()+'.xlsx',wb)}
