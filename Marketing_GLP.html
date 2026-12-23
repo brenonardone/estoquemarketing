@@ -433,6 +433,9 @@ tbody tr:hover td{background:var(--panel-bg)}
 @media (max-width:820px){.nav a.home{margin:0 6px 0 0;border-bottom-width:1px}}
 .pxk .dk{cursor:pointer;border:2px solid transparent}.pxk .dk[aria-pressed="true"]{border-color:var(--red)}
 .pxk{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.pxls{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}.pxl{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:14px 16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg,8px);cursor:pointer;font:inherit;color:var(--ink);min-height:0;height:auto;text-transform:none;letter-spacing:0;transition:border-color .12s}
+.pxl:hover{border-color:var(--line-strong)}.pxl[aria-pressed="true"],.pxl[aria-pressed="true"]:hover{background:var(--surface)!important;color:var(--ink)!important;border-color:var(--ink);box-shadow:inset 0 -2px 0 var(--accent)}.pxl span{font-size:12.5px;font-weight:600;color:var(--ink-soft)}.pxl b{font:600 24px/1.15 var(--mono,'JetBrains Mono',monospace);color:var(--ink)}.pxl b small{font:500 12px Inter,system-ui,sans-serif;color:var(--ink-soft)}
+.pxl em{font-style:normal;font-size:12.5px;color:var(--ink-soft)}.pxl i{font-style:normal}.pxl i.ok{color:var(--ok)}.pxl i.dv{color:var(--crit)}@media (max-width:640px){.pxls{grid-template-columns:1fr}}
 @media (max-width:1100px){.pxk{grid-template-columns:repeat(3,minmax(0,1fr))}}@media (max-width:640px){.pxk{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .pxav{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:rgba(230,0,0,.07);border:1px solid rgba(230,0,0,.25);font-size:13px;color:var(--ink)}
 .pxav b{font-family:var(--f-mono);color:var(--red)}
@@ -810,9 +813,12 @@ function vCarregar(m){var nc={};D.items.forEach(function(a){nc[a[0]]=1});
   row('Medidas dos itens',MDI?esc(MDI.fonte)+' · '+fmt(Object.keys(MDI.med).length)+' códigos':'Nenhuma planilha carregada',upSm('mdfile',MDI?'Atualizar':'Carregar',1)+(MDI?upSm('mdrm','Remover'):''))+
   row('Armazenagem (WMS)',TSD?esc(TSD.arq)+' · '+esc(TSD.data)+' · '+fmt(TSD.prods.length)+' produtos':'armazenagem_.xlsx: alimenta o Tesseract e a Contagem guiada da Expedição',upSm('tsfile',TSD?'Atualizar':'Carregar',1)+(TSD?upSm('tsrm','Remover'):''))+
   row('Catálogo e fotos',CATI?esc(CATI.fonte)+' · '+fmt(Object.keys(CATI.itens).length)+' SKUs · '+fmt(Object.keys(CATF).length)+' fotos':'Planilha do catálogo e .zip das fotos, ou o pacote .json gerado aqui',upSm('catfile',CATI?'Atualizar catálogo':'Catálogo',1,'.xlsx,.xls,.csv,.json,application/json')+(CATI?'<label class="ximp" style="flex:0 0 auto"><input type="file" id="catzip" accept=".zip" multiple hidden><span class="btnlike sec upb">Fotos (.zip)</span></label>'+upSm('catrm','Remover'):''))+
+  row('Saldo Protheus',PRI?esc(PRI.fonte)+' · '+esc(PRI.data)+' · filial 03, armazém 01':'Relatório de saldos do Protheus: compara Marketing e Expedição na aba Planilha x Protheus',upSm('prfile',PRI?'Atualizar':'Carregar',1)+(PRI?upSm('prrm','Remover'):''))+
   row('Exportar','Excel com saldo, posições, endereços e movimentações'+(CATI?' · pacote .json com catálogo e fotos':''),upSm('upxl','Baixar Excel')+(CATI?upSm('catjs','Baixar .json'):''))+'</div></div>';
   $('bifile').onchange=function(){if(this.files&&this.files[0])biImport(this.files[0])};mdBind();
   $('tsfile').onchange=function(){if(this.files&&this.files[0])tsImport(this.files[0])};
+  $('prfile').onchange=function(){if(this.files&&this.files[0])prImport(this.files[0])};
+  if($('prrm'))$('prrm').onclick=function(){if(!confirm('Remover o saldo do Protheus deste aparelho?'))return;try{localStorage.removeItem(PRK)}catch(e){}location.reload()};
   if($('tsrm'))$('tsrm').onclick=function(){if(!confirm('Remover a armazenagem deste aparelho? As contagens da Expedição continuam.'))return;tsRemove().then(function(){location.reload()})};
   $('catfile').onchange=function(){var f=this.files&&this.files[0];if(!f)return;if(/\.json$/i.test(f.name)||f.type==='application/json')catJsonImport(f);else catImport(f)};
   if($('catjs'))$('catjs').onclick=catExport;
@@ -1292,8 +1298,47 @@ function vEstoque(m){
   draw()}
 
 
+
+// ---------- Saldo Protheus carregado de planilha (relatório de saldos: CODIGO, FL, ARMZ, SALDO EM ESTOQUE...), guardado só neste aparelho
+// Considera filial 03, armazém 01 e códigos MK/MR; linhas sem código continuam o código de cima.
+var PRK='estoqueMkt.protheus.v2',PRI=(function(){try{var o=JSON.parse(localStorage.getItem(PRK)||'null');return o&&o.v===2&&o.all?o:null}catch(e){return null}})();
+var PR_EXC='coqueteleiras, códigos MR e galões';
+function prExc(c,d){return /^MR/.test(c)||/COQUETELEIRA|GAL[AÃ]O/.test(nrm(d||''))}
+function prImport(file){if(!window.XLSX){toast('Excel indisponível: o app precisa de internet para ler planilhas.',1);return}
+  var rd=new FileReader();rd.onload=function(){try{var wb=XLSX.read(new Uint8Array(rd.result),{type:'array'}),ws=wb.Sheets[wb.SheetNames[0]],
+    R=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''}),hi=-1,k={};
+    for(var i=0;i<Math.min(20,R.length);i++){var c={};R[i].forEach(function(h,j){var n=xNorm(h);if(c.c==null&&/^COD/.test(n))c.c=j;else if(c.t==null&&(n==='TP'||n==='TIPO'))c.t=j;else if(c.d==null&&n==='DESCRICAO')c.d=j;else if(c.u==null&&(n==='UM'||n==='UNIDADE'))c.u=j;else if(c.f==null&&(n==='FL'||n==='FILIAL'))c.f=j;else if(c.a==null&&/^ARM/.test(n))c.a=j;else if(c.s==null&&/^SALDOEMESTOQUE|^SALDO$|^SALDOATUAL/.test(n))c.s=j});
+      if(c.c!=null&&c.s!=null&&c.a!=null){hi=i;k=c;break}}
+    if(hi<0){toast('Não achei as colunas CODIGO, ARMZ e SALDO EM ESTOQUE na primeira aba.',1);return}
+    var all={},cod='',des='',tp='',um='',n=0,t=function(v){return String(v==null?'':v).trim()};
+    for(var j=hi+1;j<R.length;j++){var r=R[j],cc=t(r[k.c]).toUpperCase();if(cc&&/^COD/.test(xNorm(cc)))continue;
+      if(cc){cod=cc;des=k.d!=null?t(r[k.d]):'';tp=k.t!=null?t(r[k.t]).toUpperCase():'';um=k.u!=null?t(r[k.u]).toUpperCase():''}
+      if(!cod)continue;if(k.f!=null&&t(r[k.f])!=='03')continue;if(t(r[k.a])!=='01')continue;
+      var q=xNum(r[k.s])||0,mk=/^M[KR]\d/.test(cod);if(!mk&&tp!=='PA'&&!q)continue;
+      var o=all[cod]||(all[cod]=[des,tp,um,0]);o[3]+=q;n++}
+    if(!n){toast('A planilha não tem linhas da filial 03, armazém 01.',1);return}
+    var dt=new Date(file.lastModified||Date.now()),m=/(20\d\d)[-_.]?(\d\d)[-_.]?(\d\d)/.exec(file.name);if(m)dt=new Date(+m[1],m[2]-1,+m[3]);
+    var o={v:2,fonte:file.name,imp:new Date().toISOString(),data:dt.toLocaleDateString('pt-BR'),all:all};
+    try{localStorage.setItem(PRK,JSON.stringify(o))}catch(e){toast('Este navegador não deixou salvar o saldo do Protheus.',1);return}
+    var nm=0,np=0;Object.keys(all).forEach(function(c){if(/^M[KR]\d/.test(c))nm++;else if(all[c][1]==='PA')np++});
+    try{sessionStorage.setItem(BIK+'.msg','Saldo Protheus carregado: '+fmt(nm)+' códigos de marketing e '+fmt(np)+' de P.A.')}catch(e){}
+    location.hash='#protheus';location.reload()}catch(err){toast('Não consegui ler esse arquivo: '+err.message,1)}};
+  rd.readAsArrayBuffer(file)}
+function prQ(c){var x=PRI.all[c];return x?Math.round(x[3]):null}
+function prBuild(lado){if(!PRI)return null;var rows=[],seen={},A=PRI.all,nexc=0,ok=true;
+  if(lado==='pa'){if(!TSD)ok=false;else{var W={};TSD.rows.forEach(function(r){(r.p||[]).forEach(function(pi,k){if(pi<0)return;var c=String(TSD.prods[pi][0]).trim().toUpperCase();W[c]=(W[c]||0)+((r.q||[])[k]||0)})});
+      Object.keys(W).forEach(function(c){seen[c]=1;var x=A[c],pr=TSD.prods.filter(function(z){return String(z[0]).toUpperCase()===c})[0];rows.push([c,(x&&x[0])||(pr&&pr[1])||'',W[c],prQ(c),x?x[2]:''])});}
+    Object.keys(A).forEach(function(c){var x=A[c];if(seen[c]||!x[3])return;var mk=/^M[KR]\d/.test(c);if(x[1]==='PA'||(mk&&prExc(c,x[0])))rows.push([c,x[0],null,prQ(c),x[2]])})}
+  else{if(!D.items.length)ok=false;
+    Object.keys(P).forEach(function(c){if(!/^M[KR]\d/.test(c))return;var s=sum(byC[c]||[]);if(s<=0)return;seen[c]=1;var x=A[c],d=(P[c]&&P[c].d)||(x&&x[0])||'';
+      if(prExc(c,d)){nexc++;return}rows.push([c,d,s,x?prQ(c):null,x?x[2]:''])});
+    Object.keys(A).forEach(function(c){if(seen[c]||!/^M[KR]\d/.test(c))return;var x=A[c];if(!x[3])return;if(prExc(c,x[0])){nexc++;return}rows.push([c,x[0],null,prQ(c),x[2]])})}
+  rows.sort(function(a,b){return a[0]<b[0]?-1:1});return {data:PRI.data,fonte:PRI.fonte,av:{},exc:lado==='pa'?'':PR_EXC,nexc:nexc,rows:rows,ok:ok,lado:lado}}
+function prResumo(lado){var o=prBuild(lado),c={n:0,ok:0,dv:0,f:0,r:0};if(!o||!o.ok)return null;o.rows.forEach(function(r){c.n++;if(pxSit(r)==='ok')c.ok++;else c.dv++;if(r[2]!=null)c.f+=r[2];if(r[3]!=null)c.r+=r[3]});return c}
+
 // ---------- Planilha x Protheus (03/12/2026): saldo da planilha oficial × saldo Protheus (filial 03, armazém 01), por código MK/MR
-var PX={f:'',q:'',s:['x',-1],n:200};
+var PX={f:'',q:'',s:['x',-1],n:200,lado:'mk'};
+function prBindLados(m){m.querySelectorAll('.pxl').forEach(function(b){b.onclick=function(){if(PX.lado===b.dataset.l)return;PX.lado=b.dataset.l;PX.f='';PX.n=200;vProtheus(m)}})}
 function pxSit(r){return r[3]==null?'pl':r[2]==null?'pr':r[2]===r[3]?'ok':'dif'}
 var PXL={ok:['g','Bate'],dif:['r','Diferença'],pl:['o','Só na planilha'],pr:['I','Só no Protheus']};
 // ---------- Telemetria (05/12/2026): painel Controle Geral do CD GLP, embutido como veio (HTML do Breno, em base64)
@@ -1381,22 +1426,29 @@ function teleDados(){var L=ST.lots.filter(function(l){return l.q>0}),hoje=new Da
     leitura:'Área MKT em vermelho (ruas A–F e chão W01–W33) e, em cinza, o que está fora da área. <b>'+o.occ+' posições ocupadas</b> e '+liv+' livres.'});
   return {gerado:fd(hoje.toISOString()),capitulos:caps}}
 function vProtheus(m){
-  if(!D.pro){m.innerHTML='<div class="wrap"><div class="empty">Comparação com o Protheus não carregada nesta versão.</div></div>';return}
+  if(!PRI&&!(D.pro&&D.pro.rows&&D.pro.rows.length)){m.innerHTML='<div class="wrap"><div class="dtop"><div><h1>Planilha x Protheus</h1></div></div><div class="card"><div class="mut" style="margin-bottom:12px">Carregue o relatório de saldos do Protheus (colunas CODIGO, TP, FL, ARMZ e SALDO EM ESTOQUE). O app compara a filial 03, armazém 01, com o estoque de Marketing (relatório de endereços) e com o da Expedição (armazenagem do WMS).</div><div class="btns" style="justify-content:flex-start">'+upSm('prfile2','Carregar saldo Protheus',1)+'</div></div></div>';$('prfile2').onchange=function(){if(this.files&&this.files[0])prImport(this.files[0])};return}
+  if(!PX.lado)PX.lado='mk';var PA=PX.lado==='pa',fis=PA?'WMS':'planilha';
+  PXL.pl[1]=PA?'Só no WMS':'Só na planilha';
+  if(PRI)D.pro=prBuild(PX.lado);
+  var sm=function(k,t,sub){var r=PRI?prResumo(k):null;return '<button class="pxl" data-l="'+k+'" aria-pressed="'+(PX.lado===k)+'"><span>'+t+'</span>'+(r?'<b>'+fmt(r.n)+' <small>SKUs</small></b><em><i class="ok">'+fmt(r.ok)+' batem</i> · <i class="dv">'+fmt(r.dv)+' divergentes</i></em><em>'+sub+' '+fmt(r.f)+' un · Protheus '+fmt(r.r)+' un</em>':'<em>'+(k==='pa'?'Carregue a armazenagem (WMS) em Uploads e export.':'Carregue o relatório de endereços em Uploads e export.')+'</em>')+'</button>'};
+  var top='<div class="pxls">'+sm('mk','Estoque Marketing','Físico')+sm('pa','Estoque Expedição (P.A.)','WMS')+'</div>';
+  if(!D.pro||D.pro.ok===false){m.innerHTML='<div class="wrap dsh"><div class="dtop"><div><h1>Planilha x Protheus</h1><p>Protheus de '+esc(PRI.data)+' ('+esc(PRI.fonte)+'), filial 03, armazém 01.</p></div></div>'+top+'<div class="card"><div class="empty" style="padding:20px 0">'+(PA?'Carregue a armazenagem (armazenagem_.xlsx) em Uploads e export para comparar o estoque da Expedição.':'Carregue o relatório de endereços em Uploads e export para comparar o estoque de Marketing.')+'</div></div></div>';prBindLados(m);return}
   var R=D.pro.rows,AV=D.pro.av||{},cnt={ok:0,dif:0,pl:0,pr:0},sp=0,sr=0;
   R.forEach(function(r){cnt[pxSit(r)]++;if(r[2]!=null)sp+=r[2];if(r[3]!=null)sr+=r[3]});
   var com=R.filter(function(r){return r[2]!=null&&r[3]!=null}).length;
-  var h='<div class="wrap dsh"><div class="dtop"><div><h1>Planilha x Protheus</h1><p>Saldo por código MK/MR: planilha oficial (entradas até '+fd(D.ent[1])+') × Protheus de '+esc(D.pro.data)+' (filial 03, armazém 01)'+(D.pro.nexc?', sem '+esc(D.pro.exc)+' ('+D.pro.nexc+' códigos fora da comparação)':'')+'. Clique num cartão para filtrar e numa linha para abrir o item.</p></div></div>';
+  var orig=PA?'armazenagem do WMS'+(TSD?' ('+esc(TSD.arq)+', '+esc(TSD.data)+')':''):BI?'relatório de endereços ('+esc(BI.fonte)+')':'planilha oficial (entradas até '+fd(D.ent[1])+')';
+  var h='<div class="wrap dsh"><div class="dtop"><div><h1>Planilha x Protheus</h1><p>'+(PA?'Produtos da Expedição (P.A., coqueteleiras e galões): ':'Saldo por código MK/MR: ')+orig+' × Protheus de '+esc(D.pro.data)+(PRI?' ('+esc(PRI.fonte)+')':'')+' (filial 03, armazém 01)'+(D.pro.nexc?', sem '+esc(D.pro.exc)+' ('+D.pro.nexc+' códigos ficam na Expedição)':'')+'. Clique num cartão para filtrar e numa linha para abrir o item.</p></div></div>'+(PRI?top:'');
   var ks=Object.keys(AV);
   if(ks.length)h+=ks.map(function(c){return '<div class="pxav"><span class="pill r">conferir</span><div><b>'+esc(c)+'</b> · '+esc(AV[c])+'</div></div>'}).join('');
   var kp=function(f,ic,t,v,sub,cls){return '<div class="dk '+(cls||'')+'" role="button" tabindex="0" data-f="'+f+'" aria-pressed="'+(PX.f===f)+'"><i>'+ico(ic)+'</i><div><span>'+t+'</span><b>'+v+'</b><em>'+sub+'</em></div></div>'};
-  h+='<div class="pxk">'+kp('','stack','Códigos',fmt(R.length),'na planilha ou no Protheus')+
+  h+='<div class="pxk">'+kp('','stack','Códigos',fmt(R.length),'no '+(PA?'WMS':'físico')+' ou no Protheus')+
     kp('ok','box','Batem',fmt(cnt.ok),pct(cnt.ok,com)+' dos que estão nos dois','ok')+
     kp('dif','alert','Com diferença',fmt(cnt.dif),'quantidade diferente','hot')+
-    kp('pl','mix','Só na planilha',fmt(cnt.pl),'não constam no Protheus')+
-    kp('pr','spread','Só no Protheus',fmt(cnt.pr),'não constam na planilha')+'</div>';
+    kp('pl','mix',PXL.pl[1],fmt(cnt.pl),'não constam no Protheus')+
+    kp('pr','spread','Só no Protheus',fmt(cnt.pr),'não constam '+(PA?'no WMS':'na planilha'))+'</div>';
   h+='<div class="card"><div class="fg"><label class="f w2">Buscar<input id="pxq" placeholder="Código ou descrição (ex.: MK3760, copo)" value="'+esc(PX.q)+'" autocomplete="off"></label>'+
     '<label class="f">Situação<select id="pxf"><option value="">Todas</option>'+['ok','dif','pl','pr'].map(function(k){return '<option value="'+k+'"'+(PX.f===k?' selected':'')+'>'+PXL[k][1]+'</option>'}).join('')+'<option value="div"'+(PX.f==='div'?' selected':'')+'>Todas as divergências</option></select></label></div>'+
-    '<div class="mut" style="font-size:12.5px">Totais: planilha '+fmt(sp)+' un · Protheus '+fmt(sr)+' un. Diferença = planilha − Protheus (positivo: sobra na planilha).</div><div id="pxres"></div></div></div>';
+    '<div class="mut" style="font-size:12.5px">Totais: '+fis+' '+fmt(sp)+' un · Protheus '+fmt(sr)+' un. Diferença = '+fis+' − Protheus (positivo: sobra no '+(PA?'WMS':'físico')+').'+(PA?' Produtos com unidade diferente de UN no Protheus (DP, CX, KG) aparecem com a unidade ao lado.':'')+'</div><div id="pxres"></div></div></div>';
   m.innerHTML=h;
   function dif(r){return r[2]!=null&&r[3]!=null?Math.round((r[2]-r[3])*1000)/1000:null}
   function draw(){var q=nrm(PX.q.trim()),list=R.filter(function(r){var s=pxSit(r);
@@ -1404,16 +1456,17 @@ function vProtheus(m){
     var k=PX.s[0],o=PX.s[1],v=function(r){var d=dif(r);return k==='c'?r[0]:k==='d'?r[1]:k==='p'?(r[2]==null?-1e12:r[2]):k==='r'?(r[3]==null?-1e12:r[3]):k==='s'?pxSit(r):k==='f'?(d==null?-1e12:d):(d==null?(r[2]!=null?r[2]:r[3])||0:Math.abs(d))+(AV[r[0]]?1e12:0)};
     list.sort(function(a,b){var x=v(a),y=v(b);return (x<y?-1:x>y?1:0)*o||(a[0]<b[0]?-1:1)});
     var rows=list.slice(0,PX.n).map(function(r){var s=pxSit(r),d=dif(r),av=AV[r[0]];
-      return '<tr class="click'+(av?' pxflag':'')+'" data-c="'+esc(r[0])+'"><td class="c">'+esc(r[0])+'</td><td class="d">'+esc(r[1]||'(sem descrição)')+(av?' <span class="pill r">conferir</span>':'')+'</td><td class="n">'+(r[2]==null?'<span class="mut">não consta</span>':fmt(r[2]))+'</td><td class="n">'+(r[3]==null?'<span class="mut">não consta</span>':fmt(r[3]))+'</td><td class="n'+(d>0?' pos':d<0?' neg':'')+'">'+(d==null?'':d===0?'0':(d>0?'+':'−')+fmt(Math.abs(d)))+'</td><td><span class="pill '+PXL[s][0]+'">'+PXL[s][1]+'</span></td></tr>'});
+      return '<tr class="click'+(av?' pxflag':'')+'" data-c="'+esc(r[0])+'"><td class="c">'+esc(r[0])+'</td><td class="d">'+esc(r[1]||'(sem descrição)')+(av?' <span class="pill r">conferir</span>':'')+'</td><td class="n">'+(r[2]==null?'<span class="mut">não consta</span>':fmt(r[2]))+'</td><td class="n">'+(r[3]==null?'<span class="mut">não consta</span>':fmt(r[3])+(r[4]&&r[4]!=='UN'?' <span class="mut">'+esc(r[4])+'</span>':''))+'</td><td class="n'+(d>0?' pos':d<0?' neg':'')+'">'+(d==null?'':d===0?'0':(d>0?'+':'−')+fmt(Math.abs(d)))+'</td><td><span class="pill '+PXL[s][0]+'">'+PXL[s][1]+'</span></td></tr>'});
     $('pxres').innerHTML='<div class="row" style="margin-bottom:8px"><span class="mut">'+fmt(list.length)+' códigos</span><span style="margin-left:auto"></span><button class="sm" id="pxcp">Copiar para Excel</button></div>'+
-      table([{t:'Código',s:'c'},{t:'Descrição',s:'d'},{t:'Qtd. planilha',s:'p',n:1},{t:'Qtd. Protheus',s:'r',n:1},{t:'Diferença',s:'f',n:1},{t:'Situação',s:'s'}],rows,{sort:PX.s,empty:'Nenhum código com esses filtros.'})+
+      table([{t:'Código',s:'c'},{t:'Descrição',s:'d'},{t:PA?'Qtd. WMS':'Qtd. planilha',s:'p',n:1},{t:'Qtd. Protheus',s:'r',n:1},{t:'Diferença',s:'f',n:1},{t:'Situação',s:'s'}],rows,{sort:PX.s,empty:'Nenhum código com esses filtros.'})+
       (list.length>PX.n?'<div class="row" style="justify-content:center;margin-top:10px"><button id="pxmore">Mostrar mais ('+fmt(list.length-PX.n)+' restantes)</button></div>':'');
-    $('pxres').querySelectorAll('tr.click').forEach(function(t){t.onclick=function(){var c=t.dataset.c;if(P[c]||(byC[c]||[]).length)openItem(c);else toast(c+' não está na planilha (só no Protheus)')}});
+    $('pxres').querySelectorAll('tr.click').forEach(function(t){t.onclick=function(){var c=t.dataset.c;if(P[c]||(byC[c]||[]).length)openItem(c);else toast(c+(PA?' não está no relatório de endereços':' não está na planilha (só no Protheus)'))}});
     $('pxres').querySelectorAll('th.s').forEach(function(t){t.onclick=function(){var k=t.dataset.s;PX.s=[k,PX.s[0]===k?-PX.s[1]:(k==='c'||k==='d'||k==='s'?1:-1)];draw()}});
     if($('pxmore'))$('pxmore').onclick=function(){PX.n+=300;draw()};
-    $('pxcp').onclick=function(){copyTSV(['Código','Descrição','Qtd. planilha','Qtd. Protheus','Diferença','Situação','Observação'],list.map(function(r){return [r[0],r[1],r[2]==null?'não consta':r[2],r[3]==null?'não consta':r[3],dif(r),PXL[pxSit(r)][1],AV[r[0]]||'']}),this)}}
+    $('pxcp').onclick=function(){copyTSV(['Código','Descrição',PA?'Qtd. WMS':'Qtd. planilha','Qtd. Protheus','Diferença','Situação','Observação'],list.map(function(r){return [r[0],r[1],r[2]==null?'não consta':r[2],r[3]==null?'não consta':r[3],dif(r),PXL[pxSit(r)][1],AV[r[0]]||'']}),this)}}
   var t;$('pxq').oninput=function(){PX.q=this.value;PX.n=200;clearTimeout(t);t=setTimeout(draw,200)};
   $('pxf').onchange=function(){PX.f=this.value;PX.n=200;vProtheus(m)};
+  prBindLados(m);
   m.querySelectorAll('.pxk .dk').forEach(function(b){b.onclick=b.onkeydown=function(e){if(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ')return;PX.f=PX.f===b.dataset.f?'':b.dataset.f;PX.n=200;vProtheus(m)}});
   draw()}
 
@@ -2123,7 +2176,7 @@ VIEWS['contagem-guiada']=vGuiada;VIEWS.carregar=vCarregar;VIEWS.uploads=vCarrega
 // ---------- Tesseract (armazenagem do WMS em 3D) · planilha armazenagem_.xlsx guardada só neste aparelho
 // A mesma planilha alimenta a Contagem guiada da Expedição (abas base glp / base arm40 / base bloqueados).
 var TSD=null;
-function tsLoad(){return catIdb('kv','readonly',function(s){return s.get('tess')}).then(function(o){if(o&&o.v===1){TSD=o;if(cur==='tesseract'||cur==='uploads'||cur==='carregar')render()}}).catch(function(){})}
+function tsLoad(){return catIdb('kv','readonly',function(s){return s.get('tess')}).then(function(o){if(o&&o.v===1){TSD=o;if(cur==='tesseract'||cur==='uploads'||cur==='carregar'||cur==='protheus')render()}}).catch(function(){})}
 function tsData(T){var m=/^(\d{2})\/(\d{2})\/(\d{4})/.exec(String(T||'').trim());return m?m[1]+'/'+m[2]+'/'+m[3]:''}
 function tsBuild(wb,nome){
   var cap=null,bases=[],dt='';
