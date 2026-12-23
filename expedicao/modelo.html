@@ -297,7 +297,7 @@ var SAVE_OK=true;try{localStorage.setItem('estoqueMkt.t','1');localStorage.remov
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
 var banner=function(){return SAVE_OK?'':'<div class="banner bad">Este navegador não está salvando o progresso (janela anônima ou armazenamento bloqueado). Baixe o Excel com frequência e não feche a página.</div>'};
 var CGK='estoqueMkt.cego';function cgUser(){try{return localStorage.getItem(CGK+'.u')||''}catch(e){return ''}}
-var cur='contagem-guiada',GMK='estoqueMkt.conferentes.modo',GM=/[?&](sorteio|aleatori[ao])\b/i.test(location.search)?(function(){try{localStorage.setItem(GMK,'mk')}catch(e){}return 'mk'})():(function(){try{return localStorage.getItem(GMK)==='mk'?'mk':'ex'}catch(e){return 'ex'}})();
+var cur='contagem-guiada',GMK='estoqueMkt.conferentes.modo',GM=(function(){try{return localStorage.getItem(GMK)==='mk'?'mk':'ex'}catch(e){return 'ex'}})();
 function gModo(){return INST+'<div class="gmodo" role="group" aria-label="Tipo de contagem"><button id="gm_ex" aria-pressed="'+(GM==='ex')+'">Expedição (P.A.)</button><button id="gm_mk" aria-pressed="'+(GM==='mk')+'">Marketing</button></div>'}
 function gBindModo(m){var b=$('instfechar');if(b)b.onclick=function(){try{localStorage.setItem('estoqueMkt.expedicao.inst','1')}catch(e){}INST='';vGuiada(m)};
   ['mk','ex'].forEach(function(k){var x=$('gm_'+k);if(x)x.onclick=function(){if(GM===k)return;GM=k;try{localStorage.setItem(GMK,k)}catch(e){}if(typeof MF!=='undefined')MF.fl=null;EX.fl=null;EX.dv=false;vGuiada(m)}})}
