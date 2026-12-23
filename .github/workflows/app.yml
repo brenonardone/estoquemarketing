@@ -48,7 +48,7 @@ jobs:
       id-token: write
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.deploy.outputs.page_url || steps.deploy2.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - name: Montar o site
@@ -58,8 +58,23 @@ jobs:
           mkdir -p _site/icones && cp icones/* _site/icones/
           cp expedicao/index.html expedicao/manifest.webmanifest expedicao/sw.js expedicao/icone-*.png _site/expedicao/
       - uses: actions/configure-pages@v5
+      # O pacote leva o número da tentativa: repetir o job não deixa dois pacotes com o mesmo nome.
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+          name: github-pages-${{ github.run_attempt }}
+      # Às vezes o GitHub ainda não enxerga o pacote recém-enviado ("No artifacts named ... were found").
+      # Nesse caso espera e publica de novo, uma vez; se falhar de novo, o job falha.
       - id: deploy
+        continue-on-error: true
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
+      - name: Esperar o pacote ficar visível
+        if: steps.deploy.outcome == 'failure'
+        run: sleep 45
+      - id: deploy2
+        if: steps.deploy.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
