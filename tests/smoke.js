@@ -51,11 +51,23 @@ const telas = ['dashboard', 'estoque', 'enderecos', 'ficha', 'protheus', 'teleme
     if (!n && !frame) erros.push(`[${t}] tela vazia`);
   }
 
-  // Contagem guiada: alterna os dois modos
-  tela = 'contagem-guiada';
-  await page.evaluate(() => { location.hash = 'contagem-guiada'; });
-  await page.waitForTimeout(500);
-  for (const m of ['#gm_ex', '#gm_mk']) { await page.click(m); await page.waitForTimeout(400); }
+  // Troca para Expedição GLP (mesmas telas com a base da armazenagem) e passa por todas de novo
+  tela = 'troca de contexto';
+  await Promise.all([page.waitForNavigation({ timeout: 30000 }), page.click('.ctx button[data-c="pa"]')]);
+  await page.waitForTimeout(1500);
+  const marca = (await page.innerText('.side .brand')).trim();
+  if (!/EXPEDI/i.test(marca)) erros.push(`[contexto] o menu não mudou para Expedição (mostra "${marca}")`);
+  for (const t of telas) {
+    tela = 'expedição/' + t;
+    await page.evaluate((t) => { location.hash = t; }, t);
+    await page.waitForTimeout(1000);
+    const n = (await page.innerText('#view')).trim().length;
+    const frame = await page.$('#view iframe');
+    console.log(`expedição/${t}: ok (${frame ? 'iframe' : n + ' caracteres'})`);
+    if (!n && !frame) erros.push(`[expedição/${t}] tela vazia`);
+  }
+  await Promise.all([page.waitForNavigation({ timeout: 30000 }), page.click('.ctx button[data-c="mk"]')]);
+  await page.waitForTimeout(800);
 
   await browser.close();
   if (erros.length) { console.error('\nErros de JavaScript:\n' + erros.join('\n')); process.exit(1); }
