@@ -19,6 +19,15 @@ App web de página única para controlar o estoque de materiais de marketing de 
 | **Inventário cego** | O conferente digita a quantidade sem ver o saldo. A linha fica verde se bater e vermelha se não bater, e aí ele faz a 2ª contagem. O resultado sai em Excel. |
 | **Contagem guiada** | Mostra um item por vez, em tela cheia, pensada para o celular. Tem dois modos, descritos abaixo. |
 
+### Marketing GLP e Expedição GLP
+
+No topo do menu há uma chave **Marketing GLP | Expedição GLP**. As duas abrem as mesmas telas (3D, Dashboard, Estoque, Endereços, Ficha técnica, Planilha x Protheus, Telemetria, inventários e Uploads), cada uma com a sua base:
+
+- **Marketing GLP:** relatório de endereços (`enderecos_AAAAMMDD.xlsx`), ruas A–F e chão W. O 3D é o armazém de marketing.
+- **Expedição GLP:** armazenagem do WMS (`armazenagem_.xlsx`), corredores A–Z com vaga, nível e profundidade. O 3D é o **Tesseract**. Posições inoperantes do WMS não contam na ocupação.
+
+O catálogo, as fotos, as medidas e o saldo do Protheus valem para as duas. Cada contexto guarda os próprios lançamentos e contagens.
+
 ### Contagem guiada
 
 - **Marketing:** importa o *relatório de endereços* do estoque de marketing (colunas Endereço, WMS, Código, Descrição e Quantidade). O conferente escolhe a rua (A, B, C, CF, W…) e conta endereço por endereço, em sequência, sem ver o saldo. Se bater, fica verde e já aparece o próximo. Se não bater, ele faz a 2ª contagem. Tem **Anterior**, **Pular**, **Contados**, **Perdidos**, **Atualizar planilha** e Excel. Quando o app é gerado com a base embutida, dá para começar com **Usar a base do app**, sem importar nada.
