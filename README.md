@@ -38,6 +38,8 @@ O catálogo, as fotos, as medidas e o saldo do Protheus valem para as duas. Cada
 
 Para os conferentes existe um app separado, só com as contagens guiadas: **https://brenonardone.github.io/estoquemarketing/expedicao/**. Uma chave no topo alterna entre **Expedição (P.A.)** e **Marketing** (cega, por rua, com Perdidos). Ele abre direto na contagem, sem as outras telas, e pode ser instalado no celular ("Adicionar à tela inicial"), com ícone próprio e funcionando sem internet depois do primeiro acesso.
 
+**Contagem aleatória:** no seletor de **Rua** das contagens (Marketing e Expedição), a opção **Aleatório · todas as ruas** pergunta quantos itens contar (10, 20, 30, 50, 100, 200 ou todos) e sorteia esses itens entre os pendentes de todas as ruas. **Novo sorteio** escolhe outros.
+
 O código da contagem vem do `Marketing_GLP.html`: depois de mexer nele, rode `python3 tools/gerar_expedicao.py` para atualizar `expedicao/index.html`. O GitHub Actions confere isso.
 
 Também gera a **etiqueta 10x10** de cada lote (prévia, impressão e ZPL para impressora Zebra).
