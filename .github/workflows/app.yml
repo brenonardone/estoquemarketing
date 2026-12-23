@@ -56,6 +56,7 @@ jobs:
           mkdir -p _site/expedicao
           cp Marketing_GLP.html _site/index.html
           mkdir -p _site/icones && cp icones/* _site/icones/
+          cp sw.js _site/sw.js
           cp expedicao/index.html expedicao/manifest.webmanifest expedicao/sw.js expedicao/icone-*.png _site/expedicao/
       - uses: actions/configure-pages@v5
       # O pacote leva o número da tentativa: repetir o job não deixa dois pacotes com o mesmo nome.

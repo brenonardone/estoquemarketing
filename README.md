@@ -34,6 +34,10 @@ O catálogo, as fotos, as medidas e o saldo do Protheus valem para as duas. Cada
 - **Expedição (P.A.):** importa o *Relatório de Posições Ocupadas* do WMS (ou qualquer planilha com Endereço/Alocado, Código e Quantidade) e segue a rua em sequência, separada em lado ímpar e lado par. Cada endereço mostra produto, lote, posição de baixa e quantidade. O conferente marca **Bate** ou **Divergência** e digita o que encontrou. A lista e as contagens ficam salvas só no aparelho, e o resultado sai em Excel. Com **Atualizar planilha**, um relatório mais novo substitui a lista sem perder o que já foi contado: as contagens continuam quando endereço, código, lote e quantidade são os mesmos; itens novos entram como pendentes. **Nova lista (zera)** começa do zero.
 - **Perdidos (Expedição e Marketing):** registra posições que têm material mas não constam na planilha importada (endereço, código, lote, quantidade e observação). Saem numa aba própria do Excel.
 
+### Instalar no celular
+
+O app completo também pode ser instalado: no Chrome do Android, abra **https://brenonardone.github.io/estoquemarketing/**, toque em **⋮** e depois em **Instalar app**. Ele aparece com o ícone **MKT**, abre em tela cheia e abre sem internet com a última versão salva. Quem já tinha um atalho criado por "Adicionar à tela inicial" deve removê-lo e instalar de novo. O `sw.js` da raiz é o service worker desse app; o dos conferentes fica em `expedicao/sw.js`.
+
 ### App dos conferentes
 
 Para os conferentes existe um app separado, só com as contagens guiadas: **https://brenonardone.github.io/estoquemarketing/expedicao/**. Uma chave no topo alterna entre **Expedição (P.A.)** e **Marketing** (cega, por rua, com Perdidos). Ele abre direto na contagem, sem as outras telas, e pode ser instalado no celular ("Adicionar à tela inicial"), com ícone próprio e funcionando sem internet depois do primeiro acesso.

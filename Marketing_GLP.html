@@ -26,6 +26,7 @@ function sairApp(){if(!confirm('Sair deste aparelho? Os dados e contagens contin
 </script>
 
 <link rel="manifest" href="icones/manifest.webmanifest">
+<script>if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});</script>
 <link rel="icon" type="image/png" href="icones/icone-192.png">
 <link rel="apple-touch-icon" href="icones/icone-180.png">
 <meta name="theme-color" content="#18191b">
