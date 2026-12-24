@@ -8,7 +8,7 @@ App web de página única para controlar o estoque de materiais de marketing de 
 
 | Tela | Para que serve |
 |---|---|
-| **Mapa 3D** | Armazém em 3D (three.js), com estantes, vagas de chão e caixas etiquetadas. Clique numa posição para ver o que tem nela. |
+| **Mapa 3D** | Armazém em 3D (three.js), com estantes, vagas de chão e caixas etiquetadas. Clique numa posição para ver o que tem nela. O botão **Visual Blender** troca para um visual de estúdio (fundo cinza, sombras, estrutura metálica e faixas no chão); a escolha fica salva no aparelho e vale também para o Tesseract. |
 | **Dashboard** | KPIs de códigos, unidades, lançamentos e ocupação. Tem mapa de calor por rua, idade do estoque e filtros por rua, marca e categoria. |
 | **Estoque** | Saldo por código, com busca e ficha do item (endereços, lotes e medidas). |
 | **Endereços** | Visão por posição: o que está em cada endereço e o que está vazio. |
