@@ -141,6 +141,7 @@ button{font-size:15px;padding:4px 9px}#bar{gap:4px}
   <span class="sep"></span>
   <button data-v="iso">Geral</button>
   <button data-v="top">Planta</button>
+  <button id="vbl" aria-pressed="false" title="Visual de estúdio: fundo cinza, sombras, estrutura metálica e faixas no chão">Visual Blender</button>
   <span class="sep"></span>
   <button id="tour" aria-pressed="false">▶ Tour com drone</button>
   <span class="sep cx hid"></span><button id="pv" class="cx hid">◀</button><button id="nx" class="cx hid">▶</button><button id="ex" class="cx hid">Sair do corredor</button>
@@ -400,6 +401,26 @@ if(innerWidth<=760){$('panel').classList.add('hide');$('tp').setAttribute('aria-
 
 function theme(){scene.background=new THREE.Color(css('--bg'));floorMat.color.set(css('--floor'));recolor()}
 if(window.matchMedia)matchMedia('(prefers-color-scheme: dark)').addEventListener('change',theme);
+// Visual Blender: fundo cinza de estúdio, sombras, estrutura metálica e faixas amarelas entre os corredores.
+// A escolha fica no aparelho e vale também para o Mapa 3D do app (mesma chave).
+var VBK='estoqueMkt.visual3d',VB0={fog:scene.fog.color.getHex(),u:[mU.material.color.getHex(),mU.material.roughness,mU.material.metalness],b:[mB.material.color.getHex(),mB.material.emissive.getHex()]},VBY=null;
+function vbOn(){try{return localStorage.getItem(VBK)==='blender'}catch(e){return false}}
+function visual(){var on=vbOn(),st=document.documentElement.style,R=Math.max(maxX,z)/2+12;
+  if(on){st.setProperty('--bg','#2a2f37');st.setProperty('--floor','#4f5257')}else{st.removeProperty('--bg');st.removeProperty('--floor')}
+  scene.fog.color.setHex(on?0x2a2f37:VB0.fog);
+  mU.material.color.setHex(on?0x3d4652:VB0.u[0]);mU.material.roughness=on?.35:VB0.u[1];mU.material.metalness=on?.75:VB0.u[2];
+  mB.material.color.setHex(on?0xe8590c:VB0.b[0]);mB.material.emissive.setHex(on?0x000000:VB0.b[1]);
+  scene.remove(grid);grid=on?new THREE.GridHelper(Math.max(maxX,z)+60,60,0x494c51,0x46494e):new THREE.GridHelper(Math.max(maxX,z)+60,60,0x1b2a3d,0x101a27);grid.position.y=-.01;scene.add(grid);
+  if(on&&!VBY){var ys=[];rows.forEach(function(r,i){if(i>0)ys.push([ox+maxX/2,.004,r.z0-AI/2,maxX+3,.008,.12])});
+    VBY=new THREE.InstancedMesh(G,new THREE.MeshBasicMaterial({color:0xf2c200}),Math.max(ys.length,1));ys.forEach(function(q,i){tp.set(q[0],q[1],q[2]);ts.set(q[3],q[4],q[5]);tm.compose(tp,tq,ts);VBY.setMatrixAt(i,tm)});if(!ys.length)VBY.count=0;scene.add(VBY)}
+  if(VBY)VBY.visible=on;
+  renderer.shadowMap.enabled=on;renderer.shadowMap.type=THREE.PCFSoftShadowMap;sun.castShadow=on;
+  if(on){sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0006;var sc=sun.shadow.camera;sc.left=-R;sc.right=R;sc.top=R;sc.bottom=-R;sc.near=1;sc.far=400;sc.updateProjectionMatrix()}
+  floor.receiveShadow=on;[mU,mB].concat(M).forEach(function(m){m.castShadow=m.receiveShadow=on});
+  scene.traverse(function(o){if(o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(function(mt){mt.needsUpdate=true})}});
+  $('vbl').setAttribute('aria-pressed',on);theme()}
+$('vbl').onclick=function(){try{localStorage.setItem(VBK,vbOn()?'padrao':'blender')}catch(e){}visual()};
+visual();
 function resize(){var w=innerWidth,h=innerHeight;renderer.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
 

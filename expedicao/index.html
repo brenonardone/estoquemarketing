@@ -305,8 +305,10 @@ var pad=/Android|iPhone|iPad/i.test(navigator.userAgent),standalone=(window.matc
 var INST=(!standalone&&!(function(){try{return localStorage.getItem('estoqueMkt.expedicao.inst')}catch(e){return null}})())?'<div class="inst"><b>Instale no celular:</b> '+(/iPhone|iPad/i.test(navigator.userAgent)?'no Safari, toque em Compartilhar e depois em <b>Adicionar à Tela de Início</b>.':'no menu do navegador (⋮), toque em <b>Adicionar à tela inicial</b> ou <b>Instalar app</b>.')+' <button class="sm ghost" id="instfechar" style="margin-left:6px">Ok</button></div>':'';
 function gData(){var d=new Date(),p=function(n){return ('0'+n).slice(-2)};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())}
 function gBaixar(nome,wb){var blob=new Blob([XLSX.write(wb,{type:'array',bookType:'xlsx'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
-  try{if(pad&&navigator.canShare){var f=new File([blob],nome,{type:blob.type});if(navigator.canShare({files:[f]})){navigator.share({files:[f],title:nome}).catch(function(){});return}}}catch(e){}
-  var u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=nome;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove()},1500)}
+  // Android: baixa direto (vai para Downloads). iPhone/iPad: abre o Compartilhar, porque o Safari não baixa arquivo gerado na página.
+  function direto(){try{var u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=nome;a.rel='noopener';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove()},4000);toast('Excel baixado: '+nome+' (pasta Downloads)')}catch(e){toast('Este navegador não deixou baixar o Excel.',1)}}
+  if(/iPhone|iPad/i.test(navigator.userAgent)&&navigator.canShare){try{var f=new File([blob],nome,{type:blob.type});if(navigator.canShare({files:[f]})){navigator.share({files:[f],title:nome}).catch(function(e){if(!e||e.name!=='AbortError')direto()});return}}catch(e){}}
+  direto()}
 function vGuiada(m){if(GM==='mk')vFoco(m);else vExp(m);gBindModo(m)}
 function vFoco(m){if(MS&&MS.itens.length)vMk(m);else vMkImp(m)}
 

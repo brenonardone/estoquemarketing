@@ -3,6 +3,7 @@
   "short_name": "Marketing GLP",
   "description": "Estoque de materiais de marketing: mapa 3D, dashboard, endereços, inventário e contagem guiada.",
   "lang": "pt-BR",
+  "id": "../",
   "start_url": "../",
   "scope": "../",
   "display": "standalone",

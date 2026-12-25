@@ -8,7 +8,7 @@ App web de página única para controlar o estoque de materiais de marketing de 
 
 | Tela | Para que serve |
 |---|---|
-| **Mapa 3D** | Armazém em 3D (three.js), com estantes, vagas de chão e caixas etiquetadas. Clique numa posição para ver o que tem nela. |
+| **Mapa 3D** | Armazém em 3D (three.js), com estantes, vagas de chão e caixas etiquetadas. Clique numa posição para ver o que tem nela. O botão **Visual Blender** troca para um visual de estúdio (fundo cinza, sombras, estrutura metálica e faixas no chão); a escolha fica salva no aparelho e vale também para o Tesseract. |
 | **Dashboard** | KPIs de códigos, unidades, lançamentos e ocupação. Tem mapa de calor por rua, idade do estoque e filtros por rua, marca e categoria. |
 | **Estoque** | Saldo por código, com busca e ficha do item (endereços, lotes e medidas). |
 | **Endereços** | Visão por posição: o que está em cada endereço e o que está vazio. |
@@ -33,6 +33,10 @@ O catálogo, as fotos, as medidas e o saldo do Protheus valem para as duas. Cada
 - **Marketing:** importa o *relatório de endereços* do estoque de marketing (colunas Endereço, WMS, Código, Descrição e Quantidade). O conferente escolhe a rua (A, B, C, CF, W…) e conta endereço por endereço, em sequência, sem ver o saldo. Se bater, fica verde e já aparece o próximo. Se não bater, ele faz a 2ª contagem. Tem **Anterior**, **Pular**, **Contados**, **Perdidos**, **Atualizar planilha** e Excel. Quando o app é gerado com a base embutida, dá para começar com **Usar a base do app**, sem importar nada.
 - **Expedição (P.A.):** importa o *Relatório de Posições Ocupadas* do WMS (ou qualquer planilha com Endereço/Alocado, Código e Quantidade) e segue a rua em sequência, separada em lado ímpar e lado par. Cada endereço mostra produto, lote, posição de baixa e quantidade. O conferente marca **Bate** ou **Divergência** e digita o que encontrou. A lista e as contagens ficam salvas só no aparelho, e o resultado sai em Excel. Com **Atualizar planilha**, um relatório mais novo substitui a lista sem perder o que já foi contado: as contagens continuam quando endereço, código, lote e quantidade são os mesmos; itens novos entram como pendentes. **Nova lista (zera)** começa do zero.
 - **Perdidos (Expedição e Marketing):** registra posições que têm material mas não constam na planilha importada (endereço, código, lote, quantidade e observação). Saem numa aba própria do Excel.
+
+### Instalar no celular
+
+O app completo também pode ser instalado: no Chrome do Android, abra **https://brenonardone.github.io/estoquemarketing/**, toque em **⋮** e depois em **Instalar app**. Ele aparece com o ícone **MKT**, abre em tela cheia e abre sem internet com a última versão salva. Quem já tinha um atalho criado por "Adicionar à tela inicial" deve removê-lo e instalar de novo. O `sw.js` da raiz é o service worker desse app; o dos conferentes fica em `expedicao/sw.js`.
 
 ### App dos conferentes
 
